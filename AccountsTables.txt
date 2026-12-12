@@ -1,0 +1,2467 @@
+ 
+/****** Object:  Table [dbo].[BankFile]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[BankFile](
+	[BankFileID] [int] IDENTITY(1,1) NOT NULL,
+	[CodeAR] [nvarchar](max) NULL,
+	[NameAR] [nvarchar](max) NULL,
+	[NameEN] [nvarchar](max) NULL,
+	[NameFullAR] [nvarchar](max) NULL,
+	[NameFullEN] [nvarchar](max) NULL,
+	[AccountsTreeId] [int] NULL,
+	[User] [int] NULL,
+	[UserGroup] [int] NULL,
+	[Stock] [int] NULL,
+	[InitialBalance] [float] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [BankFileID] PRIMARY KEY CLUSTERED 
+(
+	[BankFileID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[BankTransfer]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[BankTransfer](
+	[BankTransferId] [int] IDENTITY(1,1) NOT NULL,
+	[BankId] [int] NULL,
+	[vendorID] [int] NULL,
+	[Amount] [float] NULL,
+	[Notes] [nvarchar](350) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_BankTransfer] PRIMARY KEY CLUSTERED 
+(
+	[BankTransferId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+ 
+/****** Object:  Table [dbo].[BasedOn]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[BasedOn](
+	[BasedOnId] [int] NOT NULL,
+	[BasedOnName] [nvarchar](50) NULL,
+	[BillID] [int] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[CatchReceipt]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[CatchReceipt](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[DocType] [int] NOT NULL,
+	[BillNo] [nvarchar](50) NULL,
+	[DocID] [int] NULL,
+	[Date] [datetime] NULL,
+	[Patient] [int] NULL,
+	[Company] [int] NULL,
+	[Entry] [int] NULL,
+	[Details] [nvarchar](max) NULL,
+	[Cash] [float] NULL,
+	[BankName] [nvarchar](50) NULL,
+	[ChickNo] [nvarchar](50) NULL,
+	[Payee] [int] NULL,
+	[BankNotes] [nvarchar](max) NULL,
+	[approved] [int] NULL,
+	[Collecter] [int] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+	[Cashier] [float] NULL,
+	[Amount] [float] NULL,
+	[Vendor] [int] NULL,
+ CONSTRAINT [PK_CatchReceipt] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[Check]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Check](
+	[ChechID] [int] IDENTITY(1,1) NOT NULL,
+	[ChechNo] [nvarchar](50) NULL,
+	[ChechDate] [datetime] NULL,
+	[Vendor] [int] NULL,
+	[Details] [nvarchar](max) NULL,
+	[CheckAmount] [float] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_Check] PRIMARY KEY CLUSTERED 
+(
+	[ChechID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[Cost]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Cost](
+	[CostID] [int] IDENTITY(1,1) NOT NULL,
+	[ItemID] [int] NULL,
+	[MeasureUnitID] [int] NULL,
+	[LastCost] [float] NULL,
+	[PreviousCost] [float] NULL,
+	[AverageCost] [float] NULL,
+	[StandardCost] [float] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_Cost] PRIMARY KEY CLUSTERED 
+(
+	[CostID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[Costcenter]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Costcenter](
+	[CostcenterID] [int] IDENTITY(1,1) NOT NULL,
+	[CostcenterNo] [int] NULL,
+	[CostcenterName] [nvarchar](50) NULL,
+	[CostcenterDetails] [nvarchar](max) NULL,
+	[CostcenterNameEN] [nvarchar](50) NULL,
+	[ParentID] [int] NULL,
+	[CostcenterBasicTypeID] [int] NULL,
+	[CostcenterFirstCatogryID] [int] NULL,
+	[CostcenterSecondCatogryID] [int] NULL,
+	[CostcenterThirdCatogry] [int] NULL,
+	[LevelID] [int] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_Costcenter] PRIMARY KEY CLUSTERED 
+(
+	[CostcenterID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[CostcenterBasicType]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[CostcenterBasicType](
+	[CostcenterBasicTypeID] [int] IDENTITY(1,1) NOT NULL,
+	[CostcenterBasicTypeNameAr] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_CostcenterBasicType] PRIMARY KEY CLUSTERED 
+(
+	[CostcenterBasicTypeID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[CostcenterFirstCatogry]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[CostcenterFirstCatogry](
+	[CostcenterFirstCatogryID] [int] IDENTITY(1,1) NOT NULL,
+	[CostcenterFirstCatogryNameAr] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_CostcenterFirstCatogry] PRIMARY KEY CLUSTERED 
+(
+	[CostcenterFirstCatogryID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[CostcenterSecondCatogry]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[CostcenterSecondCatogry](
+	[CostcenterSecondCatogryID] [int] IDENTITY(1,1) NOT NULL,
+	[CostcenterSecondCatogryNameAr] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_CostcenterSecondCatogry] PRIMARY KEY CLUSTERED 
+(
+	[CostcenterSecondCatogryID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[CostcenterThirdCatogry]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[CostcenterThirdCatogry](
+	[CostcenterThirdCatogryID] [int] IDENTITY(1,1) NOT NULL,
+	[CostcenterThirdCatogryNameAr] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_CostcenterThirdCatogry] PRIMARY KEY CLUSTERED 
+(
+	[CostcenterThirdCatogryID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[CostCenterType]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[CostCenterType](
+	[CostCenterTypeID] [int] IDENTITY(1,1) NOT NULL,
+	[CostCenterTypeNameAr] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_CostCenterType] PRIMARY KEY CLUSTERED 
+(
+	[CostCenterTypeID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[Creditor]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Creditor](
+	[Creditor_id] [int] IDENTITY(1,1) NOT NULL,
+	[AccountsTreeID] [int] NULL,
+	[DOCTypeID] [int] NULL,
+	[AccountNatural] [int] NULL,
+	[textBox] [int] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_Creditor] PRIMARY KEY CLUSTERED 
+(
+	[Creditor_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+/****** Object:  Table [dbo].[DailyEntryDocImage]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[DailyEntryDocImage](
+	[DailyEntryDocImageID] [int] IDENTITY(1,1) NOT NULL,
+	[DailyEntryId] [int] NULL,
+	[Description] [nvarchar](50) NULL,
+	[DocImage] [varbinary](max) NULL,
+	[DocTypeID] [int] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+	[FileIcon] [varbinary](max) NULL,
+	[FileName] [nvarchar](50) NULL,
+	[FileExtension] [nvarchar](50) NULL,
+ CONSTRAINT [PK_DailyEntryDocImage] PRIMARY KEY CLUSTERED 
+(
+	[DailyEntryDocImageID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[DailyEntryIntialDocImage]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[DailyEntryIntialDocImage](
+	[DailyEntryIntialDocImageID] [int] IDENTITY(1,1) NOT NULL,
+	[DailyEntryIntialId] [int] NULL,
+	[Description] [nvarchar](50) NULL,
+	[DocImage] [varbinary](max) NULL,
+	[DocTypeID] [int] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+	[FileIcon] [varbinary](max) NULL,
+	[FileName] [nvarchar](50) NULL,
+	[FileExtension] [nvarchar](50) NULL,
+ CONSTRAINT [PK_DailyEntryIntialDocImage] PRIMARY KEY CLUSTERED 
+(
+	[DailyEntryIntialDocImageID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[DailyEntryType]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[DailyEntryType](
+	[DailyEntryTypeId] [int] IDENTITY(1,1) NOT NULL,
+	[DailyEntryTypeName] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_DailyEntryType] PRIMARY KEY CLUSTERED 
+(
+	[DailyEntryTypeId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[DailyFirstCostCenter]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[DailyFirstCostCenter](
+	[DailyFirstCostCenterID] [int] IDENTITY(1,1) NOT NULL,
+	[CostcenterID] [int] NULL,
+	[DailyEntryDetailsID] [int] NULL,
+	[Amount] [float] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_DailyFirstCostCenter] PRIMARY KEY CLUSTERED 
+(
+	[DailyFirstCostCenterID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[DailyIntialFirstCostCenter]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[DailyIntialFirstCostCenter](
+	[DailyIntialFirstCostCenterID] [int] IDENTITY(1,1) NOT NULL,
+	[CostcenterID] [int] NULL,
+	[DailyEntryDetailsID] [int] NULL,
+	[Amount] [float] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_DailyIntialFirstCostCenter] PRIMARY KEY CLUSTERED 
+(
+	[DailyIntialFirstCostCenterID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[DailyIntialSecondCostCenter]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[DailyIntialSecondCostCenter](
+	[DailyIntialSecondCostCenterID] [int] IDENTITY(1,1) NOT NULL,
+	[CostcenterID] [int] NULL,
+	[DailyEntryDetailsID] [int] NULL,
+	[Amount] [float] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_DailyIntialSecondCostCenter] PRIMARY KEY CLUSTERED 
+(
+	[DailyIntialSecondCostCenterID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[DailySecondCostCenter]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[DailySecondCostCenter](
+	[DailySecondCostCenterID] [int] IDENTITY(1,1) NOT NULL,
+	[CostcenterID] [int] NULL,
+	[DailyEntryDetailsID] [int] NULL,
+	[Amount] [float] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_DailySecondCostCenter] PRIMARY KEY CLUSTERED 
+(
+	[DailySecondCostCenterID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[Debtor]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Debtor](
+	[DebtorID] [int] IDENTITY(1,1) NOT NULL,
+	[AccountsTreeID] [int] NULL,
+	[DOCTypeBasicID] [int] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_Debtor] PRIMARY KEY CLUSTERED 
+(
+	[DebtorID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[Doc]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Doc](
+	[DocID] [int] IDENTITY(1,1) NOT NULL,
+	[DocTypeBasicId] [int] NOT NULL,
+	[FixedPart] [nvarchar](50) NOT NULL,
+	[DBCode] [int] NULL,
+	[DocNameEN] [nvarchar](50) NOT NULL,
+	[DocNameAR] [nvarchar](50) NULL,
+	[UserGroup] [int] NULL,
+	[User] [int] NULL,
+	[Stock] [int] NULL,
+	[onlySystemDoc] [bit] NULL,
+	[IsAutomaticSerial] [bit] NULL,
+	[NnoOfDigits] [int] NULL,
+	[FirstNo] [int] NULL,
+	[LastNo] [int] NULL,
+	[migrateMethod] [int] NULL,
+	[printForm] [int] NULL,
+	[printWithSave] [int] NULL,
+	[SeveralPaymentWaysID] [int] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_Doc] PRIMARY KEY CLUSTERED 
+(
+	[DocID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[DocEffect]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[DocEffect](
+	[DocEffectID] [int] IDENTITY(1,1) NOT NULL,
+	[DocEffectDocID] [int] NULL,
+	[DocEffectTYPE] [int] NULL,
+	[DocEffectFileID] [int] NULL,
+	[DocEffectFileID1] [int] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_LTDocEffect] PRIMARY KEY CLUSTERED 
+(
+	[DocEffectID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[DocEffectDetails]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[DocEffectDetails](
+	[DocEffiectDetailsID] [int] IDENTITY(1,1) NOT NULL,
+	[DocEffiectDetailsBillId] [int] NULL,
+	[DocEffiectDetailsDate] [datetime] NULL,
+	[DocEffiectDetailsAmount] [float] NULL,
+	[DocEffiectDetailsFileID] [int] NULL,
+	[DocEffiectDetailsType] [int] NULL,
+	[DocBasicID] [int] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_DocEffiectDetails] PRIMARY KEY CLUSTERED 
+(
+	[DocEffiectDetailsID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[DocEffectTYPE]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[DocEffectTYPE](
+	[DocEffectTYPEID] [int] IDENTITY(1,1) NOT NULL,
+	[DocEffectTYPECode_Ar] [nvarchar](50) NULL,
+	[DocEffectTYPECode_En] [nvarchar](50) NULL,
+	[DocEffectTYPEName_Ar] [nvarchar](50) NULL,
+	[DocEffectTYPEName_En] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_LTDocEffectTYPE] PRIMARY KEY CLUSTERED 
+(
+	[DocEffectTYPEID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[DOCType]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[DOCType](
+	[STDOCTypeID] [int] IDENTITY(1,1) NOT NULL,
+	[DOCTypeBasicID] [int] NULL,
+	[CodeEN] [nvarchar](max) NULL,
+	[CodeAR] [nvarchar](max) NULL,
+	[NameAR] [nvarchar](max) NULL,
+	[NameEN] [nvarchar](max) NULL,
+	[StockDockType] [int] NULL,
+	[StockDock] [int] NULL,
+	[IsStockDoc] [bit] NULL,
+	[isAcc] [bit] NULL,
+	[EntryType] [int] NULL,
+	[EntryDoc] [int] NULL,
+	[Doc] [int] NULL,
+	[User] [int] NULL,
+	[UserGroup] [int] NULL,
+	[Stock] [int] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+	[isOpenningQuantity] [int] NULL,
+ CONSTRAINT [STDOCTypeID] PRIMARY KEY CLUSTERED 
+(
+	[STDOCTypeID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[DocTypeAccount]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[DocTypeAccount](
+	[DocTypeAccountID] [int] IDENTITY(1,1) NOT NULL,
+	[STDOCTypeID] [int] NULL,
+	[DebitAccountPrimaryID] [int] NULL,
+	[DebitAccountID] [int] NULL,
+	[DebitCostCenterPrimaryID] [int] NULL,
+	[DebitCostCenterID] [int] NULL,
+	[CreditAccountPrimaryID] [int] NULL,
+	[CreditAccountID] [int] NULL,
+	[CreditCostCenterPrimaryID] [int] NULL,
+	[CreditCostCenterID] [int] NULL,
+	[DiscountAccountPrimaryID] [int] NULL,
+	[DiscountAccountID] [int] NULL,
+	[DiscountCostCenterPrimaryID] [int] NULL,
+	[DiscountCostCenterID] [int] NULL,
+	[CashAccountPrimaryID] [int] NULL,
+	[CashAccountID] [int] NULL,
+	[CashCostCenterPrimaryID] [int] NULL,
+	[CashCostCenterID] [int] NULL,
+	[TaxAccountPrimaryID] [int] NULL,
+	[TaxAccountID] [int] NULL,
+	[TaxCostCenterPrimaryID] [int] NULL,
+	[TaxCostCenterID] [int] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_DocTypeAccount] PRIMARY KEY CLUSTERED 
+(
+	[DocTypeAccountID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[DOCTypeBasic]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[DOCTypeBasic](
+	[DOCTypeBasicID] [int] IDENTITY(1,1) NOT NULL,
+	[DOCTypeBasicCode_Ar] [nvarchar](50) NULL,
+	[DOCTypeBasicCode_En] [nvarchar](50) NULL,
+	[DOCTypeBasicName_Ar] [nvarchar](50) NULL,
+	[DOCTypeBasicName_En] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_LTDOCTypeBasic] PRIMARY KEY CLUSTERED 
+(
+	[DOCTypeBasicID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[ExchangeType]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[ExchangeType](
+	[ExchangeTypeID] [int] IDENTITY(1,1) NOT NULL,
+	[ExchangeTypeCode_Ar] [nvarchar](50) NULL,
+	[ExchangeTypeCode_En] [nvarchar](50) NULL,
+	[ExchangeTypeName_Ar] [nvarchar](50) NULL,
+	[ExchangeTypeName_En] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_ExchangeType] PRIMARY KEY CLUSTERED 
+(
+	[ExchangeTypeID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[Expenses]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Expenses](
+	[ExpensesID] [int] IDENTITY(1,1) NOT NULL,
+	[DocType] [int] NOT NULL,
+	[BillNo] [nvarchar](50) NULL,
+	[DocID] [int] NULL,
+	[ExpensesDate] [datetime] NULL,
+	[Entry] [int] NULL,
+	[Details] [nvarchar](max) NULL,
+	[ExpensesAmount] [float] NULL,
+	[ExpensesTypeID] [int] NULL,
+	[ToFileId] [int] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+	[approved] [int] NULL,
+ CONSTRAINT [PK_Expenses] PRIMARY KEY CLUSTERED 
+(
+	[ExpensesID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[ExpensesType]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[ExpensesType](
+	[ExpensesTypeID] [int] IDENTITY(1,1) NOT NULL,
+	[ExpensesTypeName_Ar] [nvarchar](50) NULL,
+	[ExpensesTypeName_En] [nvarchar](50) NULL,
+	[ExpensesTypeCode_Ar] [nvarchar](50) NULL,
+	[ExpensesTypeCode_En] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_ExpensesType] PRIMARY KEY CLUSTERED 
+(
+	[ExpensesTypeID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[FixedAsset]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[FixedAsset](
+	[FixedAssetID] [int] IDENTITY(1,1) NOT NULL,
+	[Code] [nvarchar](50) NULL,
+	[NameAR] [nvarchar](50) NULL,
+	[NameEN] [nvarchar](50) NULL,
+	[AssetTypeID] [int] NULL,
+	[IsAssetStatus] [int] NULL,
+	[IsFirstCatogry] [int] NULL,
+	[FirstCatogry] [int] NULL,
+	[IsSecondCatogry] [int] NULL,
+	[SecondCatogry] [int] NULL,
+	[IsThirdCatogry] [int] NULL,
+	[ThirdCatogry] [int] NULL,
+	[StockID] [int] NULL,
+	[IsAssetInformation] [int] NULL,
+	[Brand] [nvarchar](50) NULL,
+	[ColorID] [int] NULL,
+	[BarCode] [nvarchar](50) NULL,
+	[Serial] [nvarchar](50) NULL,
+	[OtherCode] [nvarchar](50) NULL,
+	[PlateNumber] [nvarchar](50) NULL,
+	[ChaseNumber] [nvarchar](50) NULL,
+	[IsAssetSpecification] [int] NULL,
+	[CityID] [int] NULL,
+	[DeliveryDoc] [nvarchar](50) NULL,
+	[InsurancePolicy] [nvarchar](50) NULL,
+	[InsuranceEndDate] [nvarchar](50) NULL,
+	[InsuranceCondition] [nvarchar](50) NULL,
+	[GuaranteeCertificate] [nvarchar](50) NULL,
+	[GuaranteeEndDate] [nvarchar](50) NULL,
+	[IsAssetMeasurAble] [int] NULL,
+	[Weight] [nvarchar](50) NULL,
+	[Width] [nvarchar](50) NULL,
+	[Height] [nvarchar](50) NULL,
+	[Length] [nvarchar](50) NULL,
+	[Area] [nvarchar](50) NULL,
+	[Volume] [nvarchar](50) NULL,
+	[Strength] [nvarchar](50) NULL,
+	[Capacity] [nvarchar](50) NULL,
+	[IsAssetDetails] [nvarchar](50) NULL,
+	[AssetAcountID] [int] NULL,
+	[DepreciationAccountID] [int] NULL,
+	[ConsumptionAccountID] [int] NULL,
+	[DepreciationStartDate] [datetime] NULL,
+	[AssetProductionLife] [float] NULL,
+	[ScrapAssetValue] [float] NULL,
+	[PremiumDepreciationValue] [float] NULL,
+	[DepreciationEndDate] [float] NULL,
+	[installmentsNumber] [int] NULL,
+	[CurrentAmountValue] [float] NULL,
+	[StockInDoc] [int] NULL,
+	[DocType] [nvarchar](50) NULL,
+	[DocDate] [datetime] NULL,
+	[AssetValue] [float] NULL,
+	[VendorID] [int] NULL,
+	[EmployerID] [int] NULL,
+	[HasProduction] [int] NULL,
+	[LostTimeAccountID] [int] NULL,
+	[WorkRate] [int] NULL,
+	[WorkMAx] [int] NULL,
+	[AverageCost] [int] NULL,
+	[Description] [nvarchar](400) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_FixedAsset] PRIMARY KEY CLUSTERED 
+(
+	[FixedAssetID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[FixedAssetCostCenter]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[FixedAssetCostCenter](
+	[FixedAssetCostCenterID] [int] IDENTITY(1,1) NOT NULL,
+	[CostcenterID] [int] NULL,
+	[FixedAssetID] [int] NULL,
+	[Amount] [float] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_FixedAssetCostCenter] PRIMARY KEY CLUSTERED 
+(
+	[FixedAssetCostCenterID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[FixedAssetExpensesCostCenter]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[FixedAssetExpensesCostCenter](
+	[FixedAssetExpensesCostCenterID] [int] IDENTITY(1,1) NOT NULL,
+	[CostcenterID] [int] NULL,
+	[FixedAssetID] [int] NULL,
+	[Amount] [float] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_FixedAssetExpensesCostCenter] PRIMARY KEY CLUSTERED 
+(
+	[FixedAssetExpensesCostCenterID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[FixedAssetImage]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[FixedAssetImage](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[FixedAssetID] [int] NULL,
+	[Description] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_FixedAssetImage] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[FixedAssetLiabilitiesCostCenter]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[FixedAssetLiabilitiesCostCenter](
+	[FixedAssetLiabilitiesCostCenterID] [int] IDENTITY(1,1) NOT NULL,
+	[CostcenterID] [int] NULL,
+	[FixedAssetID] [int] NULL,
+	[Amount] [float] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_FixedAssetLiabilitiesCostCenter] PRIMARY KEY CLUSTERED 
+(
+	[FixedAssetLiabilitiesCostCenterID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[IncidentalExpenses]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[IncidentalExpenses](
+	[IncidentalExpensesID] [int] IDENTITY(1,1) NOT NULL,
+	[IncidentalExpensesDate] [datetime] NULL,
+	[Details] [nvarchar](max) NULL,
+	[Account] [int] NULL,
+	[IncidentalExpensesAmount] [float] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_IncidentalExpenses] PRIMARY KEY CLUSTERED 
+(
+	[IncidentalExpensesID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+/****** Object:  Table [dbo].[MedicalAccount]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[MedicalAccount](
+	[MedicalAccountID] [int] IDENTITY(1,1) NOT NULL,
+	[BoxAccountID] [int] NULL,
+	[BankAccountID] [int] NULL,
+	[SafeAccountID] [int] NULL,
+	[DocID] [int] NULL,
+	[DocTypeID] [int] NULL,
+	[TaxAccountID] [int] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+	[DocIDCredit] [int] NULL,
+	[DocTypeIDCredit] [int] NULL,
+	[NetAccountID] [int] NULL,
+	[NetIndexType] [int] NULL,
+	[AllowedDiscountAccountID] [int] NULL,
+ CONSTRAINT [PK_MedicalAccount] PRIMARY KEY CLUSTERED 
+(
+	[MedicalAccountID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+ 
+/****** Object:  Table [dbo].[MultiQbd]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[MultiQbd](
+	[id] [int] NOT NULL,
+	[date] [datetime] NULL,
+	[val] [float] NULL,
+	[type] [int] NULL,
+	[safe_bank_id] [int] NULL,
+	[sales_emp] [int] NULL,
+	[check_no] [nvarchar](50) NULL,
+	[check_date] [datetime] NULL,
+	[notes] [nvarchar](500) NULL,
+	[rest_id] [int] NULL,
+	[branch] [int] NULL,
+	[IS_Deleted] [bit] NULL,
+	[center] [int] NULL,
+	[omla] [int] NULL,
+	[omlaval] [float] NULL,
+	[taxperc] [float] NULL,
+	[taxval] [float] NULL
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[MultiQbd_sub]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[MultiQbd_sub](
+	[sand_id] [int] NULL,
+	[dept] [float] NULL,
+	[credit] [float] NULL,
+	[acc_no] [int] NULL,
+	[notes] [nvarchar](500) NULL,
+	[branch] [int] NULL,
+	[omla] [int] NULL,
+	[omlaval] [float] NULL,
+	[refno] [nvarchar](500) NULL
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[MultiSarf]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[MultiSarf](
+	[id] [int] NOT NULL,
+	[date] [datetime] NULL,
+	[val] [float] NULL,
+	[type] [int] NULL,
+	[safe_bank_id] [int] NULL,
+	[sales_emp] [int] NULL,
+	[check_no] [nvarchar](50) NULL,
+	[check_date] [datetime] NULL,
+	[notes] [nvarchar](500) NULL,
+	[rest_id] [int] NULL,
+	[branch] [int] NULL,
+	[IS_Deleted] [bit] NULL,
+	[center] [int] NULL,
+	[omla] [int] NULL,
+	[omlaval] [float] NULL,
+	[taxperc] [float] NULL,
+	[taxval] [float] NULL
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[MultiSarf_sub]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[MultiSarf_sub](
+	[sand_id] [int] NULL,
+	[dept] [float] NULL,
+	[credit] [float] NULL,
+	[acc_no] [int] NULL,
+	[notes] [nvarchar](500) NULL,
+	[branch] [int] NULL,
+	[omla] [int] NULL,
+	[omlaval] [float] NULL,
+	[refno] [nvarchar](500) NULL
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[PayBill]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[PayBill](
+	[PayBillID] [int] IDENTITY(1,1) NOT NULL,
+	[BillID] [int] NULL,
+	[DocID] [int] NULL,
+	[VendorID] [int] NULL,
+	[Doctypebasicid] [int] NULL,
+	[Amount] [float] NULL,
+	[PaidAmount] [float] NULL,
+	[IsPayed] [bit] NULL,
+	[PayBillDate] [datetime] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+	[DoctorID] [int] NULL,
+	[CatchReceiptID] [int] NULL,
+ CONSTRAINT [PK_PayBill] PRIMARY KEY CLUSTERED 
+(
+	[PayBillID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[Payments]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Payments](
+	[PaymentsID] [int] IDENTITY(1,1) NOT NULL,
+	[PaymentsDate] [datetime] NULL,
+	[Details] [nvarchar](max) NULL,
+	[Vendor] [int] NULL,
+	[PaymentsAmount] [float] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_Payments] PRIMARY KEY CLUSTERED 
+(
+	[PaymentsID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[PaymentVoucher]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[PaymentVoucher](
+	[PaymentVoucherID] [int] IDENTITY(1,1) NOT NULL,
+	[DocNo] [int] NULL,
+	[DocID] [int] NULL,
+	[DoctypeID] [int] NULL,
+	[EditsHistory] [datetime] NULL,
+	[Account] [int] NULL,
+	[VendorID] [int] NULL,
+	[amount] [float] NULL,
+	[currencyType] [int] NULL,
+	[currencyFactor] [float] NULL,
+	[localCurrency] [float] NULL,
+	[Branch] [nvarchar](50) NULL,
+	[Note] [nvarchar](max) NULL,
+	[EmployerID] [int] NULL,
+	[Type] [nvarchar](50) NULL,
+	[beneficiary] [nvarchar](50) NULL,
+	[CheekNo] [int] NULL,
+	[BankFIle] [int] NULL,
+	[dueDate] [datetime] NULL,
+	[Match] [nvarchar](50) NULL,
+	[Total] [float] NULL,
+	[Remaining] [float] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_PaymentVoucher] PRIMARY KEY CLUSTERED 
+(
+	[PaymentVoucherID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+ 
+/****** Object:  Table [dbo].[PrimaryAccount]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[PrimaryAccount](
+	[PrimaryAccountID] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](50) NULL,
+	[NameEn] [nvarchar](50) NULL,
+	[type] [int] NULL,
+	[Dis] [datetime] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+	[isStock] [int] NULL,
+ CONSTRAINT [PK_PrimaryAccount] PRIMARY KEY CLUSTERED 
+(
+	[PrimaryAccountID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[ReceiptVoucher]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[ReceiptVoucher](
+	[ReceiptVoucherId] [int] IDENTITY(1,1) NOT NULL,
+	[DocNo] [int] NULL,
+	[DocID] [int] NULL,
+	[Doctype] [int] NULL,
+	[EditsHistory] [datetime] NULL,
+	[Account] [int] NULL,
+	[VendorId] [int] NULL,
+	[Amount] [float] NULL,
+	[CurrencyType] [int] NULL,
+	[CurrencyFactor] [float] NULL,
+	[LocalCurrency] [float] NULL,
+	[Branch] [int] NULL,
+	[Note] [nvarchar](max) NULL,
+	[EmployerId] [int] NULL,
+	[Type] [nvarchar](50) NULL,
+	[Beneficiary] [nvarchar](50) NULL,
+	[CheekNo] [int] NULL,
+	[BankFile] [int] NULL,
+	[DueDate] [datetime] NULL,
+	[Match] [nvarchar](50) NULL,
+	[Total] [float] NULL,
+	[Remaining] [float] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_ReceiptVoucher] PRIMARY KEY CLUSTERED 
+(
+	[ReceiptVoucherId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[Rekaba]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Rekaba](
+	[curr_id] [int] NULL,
+	[chk] [bit] NULL,
+	[val] [float] NULL
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[Installment]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Installment](
+	[InstallmentID] [int] IDENTITY(1,1) NOT NULL,
+	[VendorID] [int] NULL,
+	[InstallmentPayDate] [datetime] NULL,
+	[InstallmentPayDateActual] [datetime] NULL,
+	[InstallmentAmount] [float] NULL,
+	[InstallmentAmountAcutal] [float] NULL,
+	[RegisterationID] [int] NULL,
+	[AccountID] [int] NULL,
+	[InstallmentTypeID] [int] NULL,
+	[DocNo] [int] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_Installment] PRIMARY KEY CLUSTERED 
+(
+	[InstallmentID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[InstallmentType]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[InstallmentType](
+	[InstallmentTypeID] [int] IDENTITY(1,1) NOT NULL,
+	[InstallmentName] [nvarchar](50) NULL,
+	[InstallmentRecent] [float] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_InstallmentType] PRIMARY KEY CLUSTERED 
+(
+	[InstallmentTypeID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+/****** Object:  Table [dbo].[Salary_Pay]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Salary_Pay](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[date] [datetime] NULL,
+	[resp_emp] [int] NULL,
+	[month] [int] NULL,
+	[year] [int] NULL,
+	[IS_Deleted] [bit] NULL,
+ CONSTRAINT [PK_Salary_Pay] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[Salary_Pay_Sub]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Salary_Pay_Sub](
+	[doc_id] [int] NULL,
+	[emp_no] [int] NULL,
+	[tot_salary] [float] NULL,
+	[salary_add] [float] NULL,
+	[salary_sub] [float] NULL,
+	[salary_val] [float] NULL,
+	[notes] [nvarchar](500) NULL
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[SalaryAddSubTypes]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[SalaryAddSubTypes](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[name] [nvarchar](50) NULL,
+	[ISAdd] [bit] NULL,
+ CONSTRAINT [PK_SalaryAddSubTypes] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[SalaryInsuranceGuid]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[SalaryInsuranceGuid](
+	[SalaryInsuranceGuidID] [int] IDENTITY(1,1) NOT NULL,
+	[Code] [nvarchar](50) NULL,
+	[NameAR] [nvarchar](50) NULL,
+	[NameEN] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_SalaryInsuranceGuid] PRIMARY KEY CLUSTERED 
+(
+	[SalaryInsuranceGuidID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[SalaryLeaveWorkContainer]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[SalaryLeaveWorkContainer](
+	[SalaryLeaveWorkContainerID] [int] IDENTITY(1,1) NOT NULL,
+	[Code] [nvarchar](50) NULL,
+	[NameAR] [nvarchar](50) NULL,
+	[NameEN] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_SalaryLeaveWorkContainer] PRIMARY KEY CLUSTERED 
+(
+	[SalaryLeaveWorkContainerID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[SalaryPay]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[SalaryPay](
+	[id] [int] NOT NULL,
+	[date] [datetime] NULL,
+	[month] [int] NULL,
+	[year] [int] NULL,
+	[branch] [int] NULL,
+	[emp] [int] NULL,
+	[tot_salary] [float] NULL,
+	[salary_add] [float] NULL,
+	[salary_sub] [float] NULL,
+	[salary_net] [float] NULL,
+	[emp_resp] [int] NULL,
+	[notes] [nvarchar](500) NULL,
+	[IS_Deleted] [bit] NULL,
+ CONSTRAINT [PK_SalaryPay] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[SalaryTaxGuid]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[SalaryTaxGuid](
+	[SalaryTaxGuidID] [int] IDENTITY(1,1) NOT NULL,
+	[Code] [nvarchar](50) NULL,
+	[NameAR] [nvarchar](50) NULL,
+	[NameEN] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_SalaryTaxGuid] PRIMARY KEY CLUSTERED 
+(
+	[SalaryTaxGuidID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[SalaryTermAccountType]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[SalaryTermAccountType](
+	[SalaryTermAccountTypeID] [int] IDENTITY(1,1) NOT NULL,
+	[AccountTypeAR] [nvarchar](50) NULL,
+	[AccountTypeEN] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_SalaryTermAccountType] PRIMARY KEY CLUSTERED 
+(
+	[SalaryTermAccountTypeID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[SalaryTerms]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[SalaryTerms](
+	[SalaryTermsID] [int] IDENTITY(1,1) NOT NULL,
+	[Code] [nvarchar](50) NULL,
+	[NameAR] [nvarchar](50) NULL,
+	[NameEN] [nvarchar](50) NULL,
+	[UsedID] [int] NULL,
+	[AppliedFor] [int] NULL,
+	[ValueMethodID] [int] NULL,
+	[Value] [float] NULL,
+	[Scenario] [nvarchar](50) NULL,
+	[BasicComponentCode] [nvarchar](50) NULL,
+	[Multiply] [float] NULL,
+	[division] [float] NULL,
+	[Approximation] [float] NULL,
+	[Maximum] [float] NULL,
+	[Minimum] [float] NULL,
+	[NoAndUnit] [bit] NULL,
+	[OperatingElement] [float] NULL,
+	[NumberUnit] [nvarchar](50) NULL,
+	[DefaultLimit] [nvarchar](50) NULL,
+	[DepitAccountTypeID] [int] NULL,
+	[DepitAccountId] [int] NULL,
+	[CreditAccountTypeID] [int] NULL,
+	[CreditAccountId] [int] NULL,
+	[DepitCostCenterTypeID] [int] NULL,
+	[DepitCostCenterID] [int] NULL,
+	[CreditCostCenterTypeID] [int] NULL,
+	[CreditCostCenterID] [int] NULL,
+	[NotEqualZero] [bit] NULL,
+	[CanDelete] [bit] NULL,
+	[AutoMake] [bit] NULL,
+	[CanEdit] [bit] NULL,
+	[CanDistributeValue] [bit] NULL,
+	[LeaveWorkContainer] [int] NULL,
+	[TaxGuid] [int] NULL,
+	[InsuranceGuid] [int] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+	[Type] [int] NULL,
+	[SalaryTermsCode] [nvarchar](50) NULL,
+	[SalaryTermsNameAR] [nvarchar](50) NULL,
+	[SalaryTermsNameEN] [nvarchar](50) NULL,
+ CONSTRAINT [PK_SalaryTerms] PRIMARY KEY CLUSTERED 
+(
+	[SalaryTermsID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[SalaryTermsFeildApplay]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[SalaryTermsFeildApplay](
+	[SalaryTermsFeildApplayID] [int] IDENTITY(1,1) NOT NULL,
+	[Code] [nvarchar](50) NULL,
+	[NameAR] [nvarchar](50) NULL,
+	[NameEN] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_SalaryTermsFeildApplay] PRIMARY KEY CLUSTERED 
+(
+	[SalaryTermsFeildApplayID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[SalaryTermsType]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[SalaryTermsType](
+	[SalaryTermsTypeID] [int] IDENTITY(1,1) NOT NULL,
+	[Code] [nvarchar](50) NULL,
+	[NameAR] [nvarchar](50) NULL,
+	[NameEN] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_SalaryTermsType] PRIMARY KEY CLUSTERED 
+(
+	[SalaryTermsTypeID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[SalaryTermsUsed]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[SalaryTermsUsed](
+	[SalaryTermsUsedID] [int] IDENTITY(1,1) NOT NULL,
+	[Code] [nvarchar](50) NULL,
+	[NameAR] [nvarchar](50) NULL,
+	[NameEN] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_SalaryTermsUsed] PRIMARY KEY CLUSTERED 
+(
+	[SalaryTermsUsedID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+/****** Object:  Table [dbo].[SandD]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[SandD](
+	[id] [int] NOT NULL,
+	[date] [datetime] NULL,
+	[emp_id] [int] NULL,
+	[cust_id] [int] NULL,
+	[val] [float] NULL,
+	[type] [int] NULL,
+	[safe_bank_id] [int] NULL,
+	[sales_emp] [int] NULL,
+	[check_no] [nvarchar](50) NULL,
+	[check_date] [datetime] NULL,
+	[checkbank] [nvarchar](100) NULL,
+	[check_state] [int] NULL,
+	[notes] [nvarchar](500) NULL,
+	[rest_id] [int] NULL,
+	[branch] [int] NULL,
+	[IS_Deleted] [bit] NULL,
+	[proc_id] [int] NULL
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[SandQ]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[SandQ](
+	[id] [int] NOT NULL,
+	[date] [datetime] NULL,
+	[cust_id] [int] NULL,
+	[val] [float] NULL,
+	[type] [int] NULL,
+	[safe_bank_id] [int] NULL,
+	[sales_emp] [int] NULL,
+	[check_no] [nvarchar](50) NULL,
+	[check_date] [datetime] NULL,
+	[checkbank] [nvarchar](100) NULL,
+	[check_state] [int] NULL,
+	[notes] [nvarchar](500) NULL,
+	[rest_id] [int] NULL,
+	[branch] [int] NULL,
+	[IS_Deleted] [bit] NULL,
+	[is_installment] [bit] NULL,
+	[installment_date] [datetime] NULL,
+	[proc_id] [int] NULL
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[SandQD]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[SandQD](
+	[id] [int] NOT NULL,
+	[date] [datetime] NULL,
+	[emp_person] [int] NULL,
+	[cust_id] [int] NULL,
+	[acc_code] [int] NULL,
+	[val] [float] NULL,
+	[type] [int] NULL,
+	[safe_bank_id] [int] NULL,
+	[sales_emp] [int] NULL,
+	[check_no] [nvarchar](50) NULL,
+	[check_date] [datetime] NULL,
+	[checkbank] [nvarchar](100) NULL,
+	[check_state] [int] NULL,
+	[notes] [nvarchar](500) NULL,
+	[rest_id] [int] NULL,
+	[branch] [int] NULL,
+	[IS_Deleted] [bit] NULL,
+	[center] [int] NULL
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[SandSD]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[SandSD](
+	[id] [int] NOT NULL,
+	[date] [datetime] NULL,
+	[emp_person] [int] NULL,
+	[emp_id] [int] NULL,
+	[acc_code] [int] NULL,
+	[val] [float] NULL,
+	[type] [int] NULL,
+	[safe_bank_id] [int] NULL,
+	[sales_emp] [int] NULL,
+	[check_no] [nvarchar](50) NULL,
+	[check_date] [datetime] NULL,
+	[checkbank] [nvarchar](100) NULL,
+	[check_state] [int] NULL,
+	[notes] [nvarchar](500) NULL,
+	[rest_id] [int] NULL,
+	[branch] [int] NULL,
+	[IS_Deleted] [bit] NULL,
+	[center] [int] NULL
+) ON [PRIMARY]
+/****** Object:  Table [dbo].[SeveralPaymentWays]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[SeveralPaymentWays](
+	[SeveralPaymentWaysID] [int] IDENTITY(1,1) NOT NULL,
+	[SeveralPaymentWaysCode_Ar] [nvarchar](50) NULL,
+	[SeveralPaymentWaysCode_En] [nvarchar](50) NULL,
+	[AnalysisNameName_Ar] [nvarchar](50) NULL,
+	[AnalysisNameName_En] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_SeveralPaymentWays] PRIMARY KEY CLUSTERED 
+(
+	[SeveralPaymentWaysID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tax_groups]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tax_groups](
+	[id] [int] NULL,
+	[nameAR] [nvarchar](100) NULL,
+	[nameEN] [nvarchar](100) NULL,
+	[value] [float] NULL
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[TaxDeclaration]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[TaxDeclaration](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Code] [varchar](50) NOT NULL,
+	[FromDate] [datetime] NOT NULL,
+	[ToDate] [datetime] NOT NULL,
+	[Notes] [nvarchar](max) NULL,
+	[Sales] [float] NOT NULL,
+	[SalesReturn] [float] NOT NULL,
+	[SalesTax] [float] NOT NULL,
+	[SalesTotal] [float] NOT NULL,
+	[SalesReturnTotal] [float] NOT NULL,
+	[SalesTaxTotal] [float] NOT NULL,
+	[Purchase] [float] NOT NULL,
+	[PurchaseReturn] [float] NOT NULL,
+	[PurchaseTax] [float] NOT NULL,
+	[PurchaseTotal] [float] NOT NULL,
+	[PurchaseReturnTotal] [float] NOT NULL,
+	[PurchaseTaxTotal] [float] NOT NULL,
+	[CurrentTax] [float] NOT NULL,
+ CONSTRAINT [PK_TaxDeclaration] PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[Taxpolicy]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Taxpolicy](
+	[TaxpolicyID] [int] IDENTITY(1,1) NOT NULL,
+	[NameAr] [nvarchar](50) NULL,
+	[NameEN] [nvarchar](50) NULL,
+	[Ratio] [float] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_Taxpolicy] PRIMARY KEY CLUSTERED 
+(
+	[TaxpolicyID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblAccount]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblAccount](
+	[id] [int] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
+	[accNo] [bigint] NOT NULL,
+	[accName] [nvarchar](80) NOT NULL,
+	[accCat] [tinyint] NULL,
+	[accParent] [int] NULL,
+	[accLevel] [tinyint] NOT NULL,
+	[accType] [tinyint] NOT NULL,
+	[accCurrency] [tinyint] NULL,
+	[accBrnId] [smallint] NULL,
+	[accStatus] [tinyint] NULL,
+	[accNature] [int] NULL,
+	[accIValue] [float] NULL,
+	[FinalAcc] [int] NULL,
+	[accTotal_Debts] [float] NULL,
+	[accTotal_Credits] [float] NULL,
+	[accAccount_Value] [float] NULL,
+	[acc_branch] [int] NULL,
+	[accis_center] [bit] NULL,
+	[accdefault_center] [int] NULL,
+	[accUserName] [nvarchar](50) NULL,
+	[accDate] [datetime] NULL,
+	[accUserUpdate] [nvarchar](50) NULL,
+	[accDateupdate] [datetime] NULL,
+ CONSTRAINT [PK_tblAccount] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblAccountBank]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblAccountBank](
+	[id] [smallint] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
+	[bankNo] [int] NOT NULL,
+	[bankAccNo] [bigint] NOT NULL,
+	[bankName] [nvarchar](50) NOT NULL,
+	[bankCurrency] [tinyint] NULL,
+	[bankCelling] [int] NULL,
+	[bankBrnId] [smallint] NULL,
+	[bankcountry] [int] NULL,
+	[bankcity] [int] NULL,
+	[bankarea] [int] NULL,
+	[banktel] [nvarchar](16) NULL,
+	[bankmobile] [nvarchar](16) NULL,
+	[banknotes] [nvarchar](max) NULL,
+	[bankIS_Deleted] [bit] NULL,
+	[bankUsrUpd] [nvarchar](50) NULL,
+	[bankTimUpd] [datetime] NULL,
+ CONSTRAINT [PK_tblAccountBank] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [tblAccountBank_bankNoUnique] UNIQUE NONCLUSTERED 
+(
+	[bankNo] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblAccountBox]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblAccountBox](
+	[id] [smallint] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
+	[boxNo] [int] NOT NULL,
+	[boxAccNo] [bigint] NOT NULL,
+	[boxCurrency] [tinyint] NULL,
+	[boxName] [nvarchar](50) NOT NULL,
+	[boxCelling] [int] NULL,
+	[boxBrnId] [smallint] NULL,
+	[boxUsrUpd] [nvarchar](50) NULL,
+	[boxTimUpd] [datetime] NULL,
+ CONSTRAINT [PK_tblAccountBox] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [tblAccountBox_boxNoUnique] UNIQUE NONCLUSTERED 
+(
+	[boxNo] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblActs]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblActs](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[name] [nvarchar](50) NULL,
+ CONSTRAINT [PK_tblActs] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblAsset]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblAsset](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[asAccNo] [bigint] NOT NULL,
+	[asAccName] [nvarchar](80) NOT NULL,
+	[asDate] [datetime] NULL,
+	[asEntId] [int] NOT NULL,
+	[asEntNo] [int] NOT NULL,
+	[asDebit] [decimal](10, 2) NULL,
+	[asCredit] [decimal](10, 2) NULL,
+	[asDesc] [nvarchar](150) NULL,
+	[asStatus] [tinyint] NULL,
+	[asView] [tinyint] NULL,
+	[asUserId] [smallint] NULL,
+	[asBrnId] [smallint] NULL,
+ CONSTRAINT [PK_tblAsset] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblAssetFrgn]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblAssetFrgn](
+	[id] [int] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
+	[asAccNo] [bigint] NOT NULL,
+	[asAccName] [nvarchar](80) NOT NULL,
+	[asDate] [date] NULL,
+	[asDebit] [decimal](10, 2) NULL,
+	[asCredit] [decimal](10, 2) NULL,
+	[asDebitFrgn] [decimal](9, 2) NULL,
+	[asCreditFrgn] [decimal](9, 2) NULL,
+	[asCurrency] [tinyint] NULL,
+	[asCurrencyChng] [smallint] NULL,
+	[asStatus] [tinyint] NULL,
+	[asUserId] [smallint] NULL,
+	[asBrnId] [smallint] NULL,
+ CONSTRAINT [PK_tblAssetFrgn] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblAvgzero]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblAvgzero](
+	[curr] [int] NULL,
+	[date] [datetime] NULL
+) ON [PRIMARY]
+/****** Object:  Table [dbo].[tblContInstallments]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblContInstallments](
+	[cont_id] [int] NULL,
+	[install_num] [int] NULL,
+	[date] [datetime] NULL,
+	[val] [float] NULL,
+	[paid] [float] NULL,
+	[notes] [nvarchar](max) NULL
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+/****** Object:  Table [dbo].[tblCostCenter]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblCostCenter](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[name] [nvarchar](max) NULL
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+/****** Object:  Table [dbo].[tblCurrBarcodes]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblCurrBarcodes](
+	[curr] [int] NULL,
+	[barcode] [nvarchar](50) NULL
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblCurrency]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblCurrency](
+	[id] [tinyint] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
+	[curName] [nvarchar](25) NOT NULL,
+	[curSign] [nvarchar](5) NOT NULL,
+	[curType] [tinyint] NOT NULL,
+	[curChange] [smallint] NULL,
+	[curCelling] [smallint] NULL,
+	[curFloar] [smallint] NULL,
+	[curNameEN] [nvarchar](25) NULL,
+	[curbarcode] [nvarchar](50) NULL,
+	[is_mezan] [bit] NULL,
+	[purch_price] [float] NULL,
+	[sale_price] [float] NULL,
+	[priceTax] [bit] NULL,
+	[limit] [int] NULL,
+	[tax] [float] NULL,
+	[discount] [float] NULL,
+	[tax_group] [int] NULL,
+	[minprice] [float] NULL,
+	[group2] [int] NULL,
+	[wholesale] [int] NULL,
+	[offersale] [int] NULL,
+	[whole_price] [float] NULL,
+	[offer_price] [float] NULL,
+	[img] [image] NULL,
+	[ref_no] [nvarchar](50) NULL,
+	[ref_vendor] [int] NULL,
+	[ref_price] [float] NULL,
+	[ref_quan] [float] NULL,
+	[outoffer] [bit] NULL,
+	[notes] [nvarchar](max) NULL,
+	[isDonation] [bit] NULL,
+ CONSTRAINT [PK_tblCurrency] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblCurrencyLastprice]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblCurrencyLastprice](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[date] [datetime] NULL,
+	[Is_Deleted] [bit] NULL,
+ CONSTRAINT [PK_Currency_Lastprice] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblCurrencyLastpriceSub]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblCurrencyLastpriceSub](
+	[doc_id] [int] NOT NULL,
+	[currency1] [int] NULL,
+	[time] [nvarchar](15) NULL,
+	[date] [datetime] NULL,
+	[purch_price] [float] NULL,
+	[sale_price] [float] NULL,
+	[low_purch_price] [float] NULL,
+	[high_purch_price] [float] NULL,
+	[low_sale_price] [float] NULL,
+	[high_sale_price] [float] NULL,
+	[Emp] [int] NULL
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblCurrencySafeBalance]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblCurrencySafeBalance](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[currency_id] [int] NULL,
+	[safe_id] [int] NULL,
+	[balance] [float] NULL,
+ CONSTRAINT [PK_Currency_Balance] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblCurrUnits]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblCurrUnits](
+	[curr] [int] NULL,
+	[unit] [int] NULL,
+	[perc] [float] NULL,
+	[purch] [float] NULL,
+	[sale] [float] NULL,
+	[barcode] [nvarchar](50) NULL
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblEmpSalaryAddSub]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblEmpSalaryAddSub](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[emp] [int] NULL,
+	[type] [int] NULL,
+	[date] [datetime] NULL,
+	[val] [float] NULL,
+	[notes] [nvarchar](500) NULL,
+	[user_id] [int] NULL,
+	[IS_Deleted] [bit] NULL,
+	[rest_id] [int] NULL,
+	[cash_type] [int] NULL,
+	[safe_bank_id] [int] NULL,
+ CONSTRAINT [PK_EmpSalaryAddSub] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblEntryMain]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblEntryMain](
+	[id] [int] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
+	[entNo] [int] NOT NULL,
+	[entBoxNo] [int] NULL,
+	[entRefNo] [int] NULL,
+	[entDate] [smalldatetime] NULL,
+	[entDesc] [nvarchar](100) NULL,
+	[entAmount] [decimal](10, 2) NOT NULL,
+	[entTotalTax] [decimal](8, 2) NULL,
+	[entCurrency] [tinyint] NULL,
+	[entCurChange] [smallint] NULL,
+	[entBrnId] [smallint] NULL,
+	[entUserId] [smallint] NULL,
+	[entStatus] [tinyint] NOT NULL,
+	[entReverseConstraint] [nvarchar](150) NULL,
+	[entReverseConstraintDate] [datetime] NULL,
+ CONSTRAINT [PK_tblEntryMain] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblEntrySub]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblEntrySub](
+	[id] [int] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
+	[entNo] [int] NOT NULL,
+	[entAccNo] [bigint] NULL,
+	[entAccName] [nvarchar](80) NULL,
+	[entBoxNo] [int] NULL,
+	[entDesc] [nvarchar](100) NULL,
+	[entDebit] [decimal](10, 2) NULL,
+	[entCredit] [decimal](10, 2) NULL,
+	[entDebitFrgn] [decimal](9, 2) NULL,
+	[entCreditFrgn] [decimal](9, 2) NULL,
+	[entTaxPercent] [tinyint] NULL,
+	[entTaxPrice] [decimal](7, 2) NULL,
+	[entCurrency] [tinyint] NULL,
+	[entCurChange] [smallint] NULL,
+	[entCusNo] [int] NULL,
+	[entCusName] [nvarchar](50) NULL,
+	[entStatus] [tinyint] NULL,
+	[entDate] [date] NULL,
+	[entView] [tinyint] NULL,
+	[entIsMain] [tinyint] NULL,
+	[entEqfal] [tinyint] NULL,
+	[entBrnId] [smallint] NULL,
+	[entTaxNumber] [nvarchar](50) NULL,
+	[invoNum] [nvarchar](50) NULL,
+	[supplyName] [nvarchar](50) NULL,
+	[entInvoDate] [date] NULL,
+ CONSTRAINT [PK_tblEntrySub] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblFinancialYear]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblFinancialYear](
+	[fyId] [int] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
+	[fyName] [nvarchar](15) NOT NULL,
+	[fyDateStart] [smalldatetime] NOT NULL,
+	[fyDateEnd] [smalldatetime] NOT NULL,
+	[fyBranchId] [smallint] NOT NULL,
+	[fyIsNewYear] [bit] NOT NULL,
+	[fyStatus] [bit] NOT NULL,
+ CONSTRAINT [PK_tblFinancialYear] PRIMARY KEY CLUSTERED 
+(
+	[fyId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+/****** Object:  Table [dbo].[tblInv]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblInv](
+	[proc_id] [int] IDENTITY(1,1) NOT NULL,
+	[proc_type] [int] NULL,
+	[id] [int] NULL,
+	[date] [datetime] NULL,
+	[inv_type] [int] NULL,
+	[safe] [int] NULL,
+	[stock] [int] NULL,
+	[cust_id] [int] NULL,
+	[sales_emp] [int] NULL,
+	[tot_purch] [float] NULL,
+	[tot_sale] [float] NULL,
+	[tot_net] [float] NULL,
+	[purch_rest_id] [int] NULL,
+	[sale_rest_id] [int] NULL,
+	[InvId_Return] [int] NULL,
+	[branch] [int] NULL,
+	[IS_Buy] [bit] NULL,
+	[IS_Deleted] [bit] NULL,
+	[minus] [float] NULL,
+	[paid] [float] NULL,
+	[salesman] [int] NULL,
+	[tax] [float] NULL,
+	[pay_type] [int] NULL,
+	[bank] [int] NULL,
+	[tax_ats] [float] NULL,
+	[disc] [float] NULL,
+	[refno] [nvarchar](50) NULL,
+	[cust_disc] [float] NULL,
+	[custdiscadd] [float] NULL,
+	[rest_type] [int] NULL,
+	[tawla] [int] NULL,
+	[delivery] [int] NULL,
+	[reserv_custname] [nvarchar](100) NULL,
+	[reserv_custtel] [nvarchar](50) NULL,
+	[reserv_custtel2] [nvarchar](50) NULL,
+	[reserv_custadd] [nvarchar](max) NULL,
+	[reserv_date] [datetime] NULL,
+	[reserv_notes] [nvarchar](max) NULL,
+	[mobapp_id] [int] NULL,
+	[fees] [float] NULL,
+	[client_type] [int] NULL,
+	[client_name] [nvarchar](100) NULL,
+	[client_mobile] [nvarchar](50) NULL,
+	[costadd] [float] NULL,
+	[is_tfseel] [bit] NULL,
+	[is_tfseelrec] [bit] NULL,
+	[expense1] [float] NULL,
+	[expense2] [float] NULL,
+	[expense3] [float] NULL,
+	[expense4] [float] NULL,
+	[expense5] [float] NULL,
+	[totexpense] [float] NULL,
+	[expenseacc1] [int] NULL,
+	[expenseacc2] [int] NULL,
+	[expenseacc3] [int] NULL,
+	[expenseacc4] [int] NULL,
+	[expenseacc5] [int] NULL,
+	[offer_id] [int] NULL,
+	[tawla_paid] [bit] NULL,
+	[notes] [nvarchar](max) NULL,
+	[is_mat] [bit] NULL,
+	[is_manfc] [bit] NULL,
+	[is_complete] [bit] NULL,
+	[network_type] [int] NULL,
+	[cash_part] [float] NULL,
+	[network_part] [float] NULL,
+	[center] [int] NULL,
+	[agel_date] [datetime] NULL,
+	[agel_part] [float] NULL,
+	[bank_part] [float] NULL,
+	[bank2] [int] NULL,
+	[check_refno] [nvarchar](50) NULL,
+	[emp_part] [float] NULL,
+	[emp] [int] NULL,
+	[tab3tax] [float] NULL,
+	[orderID] [int] NULL,
+ CONSTRAINT [PK_Inv] PRIMARY KEY CLUSTERED 
+(
+	[proc_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblInvDocs]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblInvDocs](
+	[proc_id] [int] NULL,
+	[doc] [image] NULL
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tblTaxAccounts]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tblTaxAccounts](
+	[taxId] [smallint] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
+	[taxAccNo] [bigint] NULL,
+	[taxAccName] [nvarchar](80) NULL,
+	[taxStatus] [tinyint] NULL,
+ CONSTRAINT [PK_tblTaxAccounts] PRIMARY KEY CLUSTERED 
+(
+	[taxId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[TotalAddedValue]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[TotalAddedValue](
+	[TotalAddedValueId] [int] IDENTITY(1,1) NOT NULL,
+	[Date] [datetime] NULL,
+	[SalesTAD] [float] NULL,
+	[SalesReturnTAD] [float] NULL,
+	[PurchasesTAD] [float] NULL,
+	[PurchasesReturnTAD] [float] NULL,
+ CONSTRAINT [PK_TotalAddedValue] PRIMARY KEY CLUSTERED 
+(
+	[TotalAddedValueId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[Transports]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Transports](
+	[TransportID] [int] IDENTITY(1,1) NOT NULL,
+	[EmployerID] [int] NULL,
+	[TransportNo] [int] NULL,
+	[CaterySalary] [float] NULL,
+	[Date] [datetime] NULL,
+	[Total] [float] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+	[DocNo] [nvarchar](50) NULL,
+ CONSTRAINT [PK_Transports] PRIMARY KEY CLUSTERED 
+(
+	[TransportID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[treasury]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[treasury](
+	[id] [int] NOT NULL,
+	[name] [nvarchar](50) NULL,
+	[type] [int] NULL,
+ CONSTRAINT [PK_treasury] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+ 
+/****** Object:  Table [dbo].[tsweya]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tsweya](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[no] [int] NULL,
+	[date] [datetime] NULL,
+	[safe] [int] NULL,
+	[acc] [int] NULL,
+	[center] [int] NULL,
+	[refno] [nvarchar](50) NULL,
+	[notes] [nvarchar](max) NULL,
+	[res_id] [int] NULL,
+	[is_deleted] [bit] NULL
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[tsweya_sub]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[tsweya_sub](
+	[tsweya_id] [int] NULL,
+	[item] [int] NULL,
+	[unit] [int] NULL,
+	[avg_price] [float] NULL,
+	[val1] [float] NULL,
+	[val2] [float] NULL,
+	[diff] [float] NULL,
+	[difftot] [float] NULL
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[Twreed_Srf]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Twreed_Srf](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[no] [int] NULL,
+	[type] [int] NULL,
+	[date] [datetime] NULL,
+	[safe] [int] NULL,
+	[refno] [nvarchar](50) NULL,
+	[center] [int] NULL,
+	[omla] [int] NULL,
+	[acc] [int] NULL,
+	[notes] [nvarchar](max) NULL,
+	[res_id] [int] NULL,
+	[is_deleted] [bit] NULL,
+ CONSTRAINT [PK_Twreed_Srf] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[Twreed_Srf_Sub]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Twreed_Srf_Sub](
+	[proc_id] [int] NULL,
+	[item] [int] NULL,
+	[unit] [int] NULL,
+	[quan] [float] NULL,
+	[totquan] [float] NULL,
+	[price] [float] NULL,
+	[sum] [float] NULL
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[ValueMethod]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[ValueMethod](
+	[ValueMethodID] [int] IDENTITY(1,1) NOT NULL,
+	[Code] [nvarchar](50) NULL,
+	[NameAR] [nvarchar](50) NULL,
+	[NameEN] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_ValueMethod] PRIMARY KEY CLUSTERED 
+(
+	[ValueMethodID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[Vat]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Vat](
+	[VatID] [int] IDENTITY(1,1) NOT NULL,
+	[NameAR] [nvarchar](50) NULL,
+	[NameEN] [nvarchar](50) NULL,
+	[Rat] [float] NULL,
+	[IsAddedvalue] [int] NULL,
+	[ISAllItem] [int] NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+	[VatNo] [nvarchar](50) NULL,
+ CONSTRAINT [PK_Vat] PRIMARY KEY CLUSTERED 
+(
+	[VatID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[Year]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[Year](
+	[YearID] [int] IDENTITY(1,1) NOT NULL,
+	[YearName] [nvarchar](50) NULL,
+	[Dis] [datetime] NULL,
+	[UsrIns] [int] NULL,
+	[TimIns] [datetime] NULL,
+	[UsrUpd] [int] NULL,
+	[TimUpd] [datetime] NULL,
+ CONSTRAINT [PK_Year] PRIMARY KEY CLUSTERED 
+(
+	[YearID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[ZatcaPhase2]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[ZatcaPhase2](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[country] [nvarchar](50) NULL,
+	[city] [nvarchar](50) NULL,
+	[region] [nvarchar](50) NULL,
+	[street] [nvarchar](max) NULL,
+	[postal_code] [nvarchar](50) NULL,
+	[building_no] [nvarchar](50) NULL,
+	[addiotional_no] [nvarchar](50) NULL,
+	[token] [nvarchar](max) NULL,
+	[secret] [nvarchar](max) NULL,
+	[issuer] [nvarchar](max) NULL,
+	[sn] [nvarchar](max) NULL,
+	[private_key] [nvarchar](max) NULL,
+	[public_key] [nvarchar](max) NULL,
+	[signature] [nvarchar](max) NULL,
+ CONSTRAINT [PK_ZatcaPhase2] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+ 
+/****** Object:  Table [dbo].[ZatcaResponse]    Script Date: 6/11/2025 05:28:47 PM ******/
+SET ANSI_NULLS ON
+ 
+SET QUOTED_IDENTIFIER ON
+ 
+CREATE TABLE [dbo].[ZatcaResponse](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[invoice_no] [nvarchar](50) NULL,
+	[hash] [nvarchar](max) NULL,
+	[invoice] [nvarchar](max) NULL,
+	[QR] [nvarchar](max) NULL,
+	[zatcaRequest] [nvarchar](max) NULL,
+	[zatcaRsponse] [nvarchar](max) NULL,
+ CONSTRAINT [PK_ZatcaResponse] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]

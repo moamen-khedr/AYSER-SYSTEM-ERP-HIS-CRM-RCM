@@ -1,0 +1,413 @@
+CREATE TRIGGER trg_tblAccountsTree_Log
+ON dbo.tblAccountsTree
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 900; -- رقم مميز للشجرة
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1; -- Insert
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2; -- Update
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3; -- Delete
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'AccountsTree Action: ID=', COALESCE(i.TreeID,d.TreeID),
+                  ', Type=', COALESCE(i.TreeType,d.TreeType),
+                  ', NameAr=', COALESCE(i.NameAR,d.NameAR)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.TreeID = d.TreeID;
+END;
+GO
+---------------------------------------------------
+-- Trigger: تحديد المستوي تلقائياً
+---------------------------------------------------
+CREATE TRIGGER trg_UpdateLevel
+ON dbo.tblAccountsTree
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    UPDATE t
+    SET LevelID = ISNULL(p.LevelID,0) + 1
+    FROM tblAccountsTree t
+    LEFT JOIN tblAccountsTree p ON t.ParentID = p.TreeID
+    WHERE t.TreeID IN (SELECT TreeID FROM inserted);
+END;
+GO
+---------------------------------------------------
+-- Trigger: منع حذف حساب له أبناء
+---------------------------------------------------
+CREATE TRIGGER trg_PreventDeleteIfHasChildren
+ON dbo.tblAccountsTree
+INSTEAD OF DELETE
+AS
+BEGIN
+    IF EXISTS (SELECT 1 FROM tblAccountsTree WHERE ParentID IN (SELECT TreeID FROM deleted))
+    BEGIN
+        RAISERROR(N'لا يمكن حذف حساب له أبناء',16,1);
+        RETURN;
+    END
+    ELSE
+    BEGIN
+        DELETE FROM tblAccountsTree WHERE TreeID IN (SELECT TreeID FROM deleted);
+    END
+END;
+GO
+---------------------------------------------------
+-- Trigger: تكامل الحسابات الافتراضية
+---------------------------------------------------
+CREATE TRIGGER trg_DefaultAccountIntegrity
+ON dbo.tblDefaultAccountMap
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        LEFT JOIN dbo.tblAccountsTree t ON i.TreeID = t.TreeID
+        WHERE t.TreeID IS NULL
+    )
+    BEGIN
+        RAISERROR(N'الحساب الافتراضي غير موجود في الشجرة',16,1);
+        ROLLBACK TRANSACTION;
+    END
+END;
+GO
+---------------------------------------------------
+-- Trigger: تكامل الأنشطة tblAccountActs
+---------------------------------------------------
+CREATE TRIGGER trg_ActsIntegrity
+ON dbo.tblAccountActs
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        LEFT JOIN dbo.tblAccountsTree t ON i.TreeID = t.TreeID
+        WHERE t.TreeID IS NULL
+    )
+    BEGIN
+        RAISERROR(N'الحساب المرتبط بالنشاط غير موجود في الشجرة',16,1);
+        ROLLBACK TRANSACTION;
+    END
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على tblCostcenterCategory
+---------------------------------------------------
+CREATE TRIGGER trg_tblCostcenterCategory_Log
+ON dbo.tblCostcenterCategory
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 910;
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'CostcenterCategory: ID=', COALESCE(i.CategoryID,d.CategoryID),
+                  ', Type=', COALESCE(i.CategoryType,d.CategoryType),
+                  ', NameAr=', COALESCE(i.CategoryNameAr,d.CategoryNameAr),
+                  ', NameEn=', COALESCE(i.CategoryNameEn,d.CategoryNameEn),
+                  ', CodeAr=', COALESCE(i.CategoryCodeAr,d.CategoryCodeAr),
+                  ', CodeEn=', COALESCE(i.CategoryCodeEn,d.CategoryCodeEn)),
+           GETDATE(),
+           CASE WHEN @ActionID=1 THEN @LoginID END,
+           CASE WHEN @ActionID=1 THEN GETDATE() END,
+           CASE WHEN @ActionID IN (2,3) THEN @LoginID END,
+           CASE WHEN @ActionID IN (2,3) THEN GETDATE() END
+    FROM inserted i FULL OUTER JOIN deleted d ON i.CategoryID = d.CategoryID;
+END;
+GO
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على tblDOCType
+---------------------------------------------------
+CREATE TRIGGER trg_tblDOCType_Log
+ON dbo.tblDOCType
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 920; -- رقم مميز للـ DOCType
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'DOCType Action: ID=', COALESCE(i.DOCTypeID,d.DOCTypeID),
+                  ', CodeAr=', COALESCE(i.DOCTypeCodeAr,d.DOCTypeCodeAr),
+                  ', CodeEn=', COALESCE(i.DOCTypeCodeEn,d.DOCTypeCodeEn),
+                  ', NameAr=', COALESCE(i.DOCTypeNameAr,d.DOCTypeNameAr),
+                  ', NameEn=', COALESCE(i.DOCTypeNameEn,d.DOCTypeNameEn)),
+           GETDATE(),
+           CASE WHEN @ActionID=1 THEN @LoginID END,
+           CASE WHEN @ActionID=1 THEN GETDATE() END,
+           CASE WHEN @ActionID IN (2,3) THEN @LoginID END,
+           CASE WHEN @ActionID IN (2,3) THEN GETDATE() END
+    FROM inserted i FULL OUTER JOIN deleted d ON i.DOCTypeID = d.DOCTypeID;
+END;
+GO
+
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول Doc
+---------------------------------------------------
+CREATE TRIGGER trg_tblDoc_Log
+ON dbo.tblDoc
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 940; -- رقم مميز للـ Doc
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Doc Action: ID=', COALESCE(i.DocID,d.DocID),
+                  ', NameAr=', COALESCE(i.DocNameAr,d.DocNameAr),
+                  ', Amount=', COALESCE(i.Amount,d.Amount)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.DocID = d.DocID;
+END;
+GO
+
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول Costcenter
+---------------------------------------------------
+CREATE TRIGGER trg_tblCostcenter_Log
+ON dbo.tblCostcenter
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 930;
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Costcenter: ID=', COALESCE(i.CostcenterID,d.CostcenterID),
+                  ', NameAr=', COALESCE(i.CostcenterNameAr,d.CostcenterNameAr),
+                  ', NameEn=', COALESCE(i.CostcenterNameEn,d.CostcenterNameEn),
+                  ', No=', COALESCE(i.CostcenterNo,d.CostcenterNo),
+                  ', CategoryID=', COALESCE(i.CategoryID,d.CategoryID)),
+           GETDATE(),
+           CASE WHEN @ActionID=1 THEN @LoginID END,
+           CASE WHEN @ActionID=1 THEN GETDATE() END,
+           CASE WHEN @ActionID IN (2,3) THEN @LoginID END,
+           CASE WHEN @ActionID IN (2,3) THEN GETDATE() END
+    FROM inserted i FULL OUTER JOIN deleted d ON i.CostcenterID = d.CostcenterID;
+END;
+GO
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول AccountCostcenter (نسخة نهائية)
+---------------------------------------------------
+CREATE TRIGGER trg_tblAccountCostcenter_Log
+ON dbo.tblAccountCostcenter
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 960;  -- رقم مميز لجدول الربط
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) 
+        SET @ActionID = 1; -- Insert
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) 
+        SET @ActionID = 2; -- Update
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) 
+        SET @ActionID = 3; -- Delete
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT 
+        @FormID,
+        @ActionID,
+        @LoginID,
+        CONCAT(N'AccountCostcenter: ID=', COALESCE(i.AccountCostcenterID, d.AccountCostcenterID),
+               ', AccountTreeID=', COALESCE(i.AccountTreeID, d.AccountTreeID),
+               ', AccountNameAr=', COALESCE(ta.NameAR, td.NameAR),
+               ', CostcenterTreeID=', COALESCE(i.CostcenterTreeID, d.CostcenterTreeID),
+               ', CostcenterNameAr=', COALESCE(tc.NameAR, td2.NameAR),
+               ', Percentage=', COALESCE(i.Percentage, d.Percentage),
+               ', IsDefault=', COALESCE(i.IsDefault, d.IsDefault)),
+        GETDATE(),
+        CASE WHEN @ActionID = 1 THEN @LoginID END,      -- UsrIns فقط في Insert
+        CASE WHEN @ActionID = 1 THEN GETDATE() END,     -- TimIns فقط في Insert
+        CASE WHEN @ActionID IN (2,3) THEN @LoginID END, -- UsrUpd في Update/Delete
+        CASE WHEN @ActionID IN (2,3) THEN GETDATE() END -- TimUpd في Update/Delete
+    FROM inserted i
+    FULL OUTER JOIN deleted d 
+        ON i.AccountCostcenterID = d.AccountCostcenterID
+    LEFT JOIN dbo.tblAccountsTree ta ON i.AccountTreeID = ta.TreeID
+    LEFT JOIN dbo.tblAccountsTree td ON d.AccountTreeID = td.TreeID
+    LEFT JOIN dbo.tblAccountsTree tc ON i.CostcenterTreeID = tc.TreeID
+    LEFT JOIN dbo.tblAccountsTree td2 ON d.CostcenterTreeID = td2.TreeID;
+END;
+GO
+
+CREATE TRIGGER trg_tblDocEffect_Log
+ON dbo.tblDocEffect
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 970; -- رقم مميز لجدول DocEffect
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1; -- Insert
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2; -- Update
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3; -- Delete
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'DocEffect Action: DocID=', COALESCE(i.DocID,d.DocID),
+                  ', TreeID=', COALESCE(i.TreeID,d.TreeID),
+                  ', Value=', COALESCE(i.EffectValue,d.EffectValue)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.DocEffectID = d.DocEffectID;
+END;
+GO
+CREATE TRIGGER trg_tblDocEffectDetails_Log
+ON dbo.tblDocEffectDetails
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 971; -- رقم مميز لجدول DocEffectDetails
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'DocEffectDetails Action: DocEffectID=', COALESCE(i.DocEffectID,d.DocEffectID),
+                  ', Detail=', COALESCE(i.DetailNameAr,d.DetailNameAr),
+                  ', Value=', COALESCE(i.DetailValue,d.DetailValue)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.DocEffectDetailsID = d.DocEffectDetailsID;
+END;
+GO
+CREATE TRIGGER trg_tblDocEffectTYPE_Log
+ON dbo.tblDocEffectTYPE
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 972; -- رقم مميز لجدول DocEffectTYPE
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'DocEffectTYPE Action: DocEffectID=', COALESCE(i.DocEffectID,d.DocEffectID),
+                  ', Type=', COALESCE(i.EffectTypeNameAr,d.EffectTypeNameAr)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.DocEffectTYPEID = d.DocEffectTYPEID;
+END;
+GO
+
+CREATE TRIGGER trg_tblBankFile_Log
+ON dbo.tblBankFile
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 980; -- رقم مميز للبنك
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Bank Action: BankID=', COALESCE(i.BankID,d.BankID),
+                  ', NameAr=', COALESCE(i.BankNameAr,d.BankNameAr),
+                  ', AccountNumber=', COALESCE(i.AccountNumber,d.AccountNumber)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.BankID = d.BankID;
+END;
+GO
+CREATE TRIGGER trg_tblBankTransfer_Log
+ON dbo.tblBankTransfer
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 981; -- رقم مميز للتحويلات
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'BankTransfer Action: FromBankID=', COALESCE(i.FromBankID,d.FromBankID),
+                  ', ToBankID=', COALESCE(i.ToBankID,d.ToBankID),
+                  ', Amount=', COALESCE(i.Amount,d.Amount),
+                  ', Ref=', COALESCE(i.ReferenceNumber,d.ReferenceNumber)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.TransferID = d.TransferID;
+END;
+GO
+CREATE TRIGGER trg_tblCatchReceipt_Log
+ON dbo.tblCatchReceipt
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 982; -- رقم مميز لسندات القبض
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'CatchReceipt Action: BankID=', COALESCE(i.BankID,d.BankID),
+                  ', DocID=', COALESCE(i.DocID,d.DocID),
+                  ', Amount=', COALESCE(i.Amount,d.Amount),
+                  ', Ref=', COALESCE(i.ReferenceNumber,d.ReferenceNumber)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.CatchReceiptID = d.CatchReceiptID;
+END;
+GO

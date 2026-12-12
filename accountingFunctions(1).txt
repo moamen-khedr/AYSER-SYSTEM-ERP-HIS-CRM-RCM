@@ -1,0 +1,521 @@
+---------------------------------------------------
+-- Function: إرجاع الاسم بالعربي من الشجرة
+---------------------------------------------------
+CREATE FUNCTION dbo.FN_GetTreeNameAr(@TreeID INT)
+RETURNS NVARCHAR(200)
+AS
+BEGIN
+    DECLARE @Name NVARCHAR(200);
+    SELECT @Name = NameAR
+    FROM dbo.tblAccountsTree
+    WHERE TreeID = @TreeID;
+    RETURN @Name;
+END;
+GO
+---------------------------------------------------
+-- Function: دالة تجيب المسار الكامل من الشجرة
+---------------------------------------------------
+CREATE FUNCTION dbo.fn_GetPath(@TreeID INT)
+RETURNS NVARCHAR(MAX)
+AS
+BEGIN
+    DECLARE @Path NVARCHAR(MAX) = '';
+    WITH RecursivePath AS (
+        SELECT TreeID, ParentID, NameAR
+        FROM dbo.tblAccountsTree
+        WHERE TreeID = @TreeID
+        UNION ALL
+        SELECT t.TreeID, t.ParentID, t.NameAR
+        FROM dbo.tblAccountsTree t
+        INNER JOIN RecursivePath rp ON t.TreeID = rp.ParentID
+    )
+    SELECT @Path = STRING_AGG(NameAR, ' -> ')
+    FROM RecursivePath;
+    RETURN @Path;
+END;
+GO
+---------------------------------------------------
+-- Function: دالة تجيب الأبناء
+---------------------------------------------------
+CREATE FUNCTION dbo.fn_GetChildren(@ParentID INT)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT TreeID, NameAR, NameEN, TreeType
+    FROM dbo.tblAccountsTree
+    WHERE ParentID = @ParentID
+);
+GO
+CREATE FUNCTION dbo.fn_GetChildren_ms(@ParentID INT)
+RETURNS @Children TABLE
+(
+    TreeID INT,
+    NameAR NVARCHAR(200),
+    NameEN NVARCHAR(200),
+    TreeType NVARCHAR(20)
+)
+AS
+BEGIN
+    INSERT INTO @Children (TreeID, NameAR, NameEN, TreeType)
+    SELECT TreeID, NameAR, NameEN, TreeType
+    FROM dbo.tblAccountsTree
+    WHERE ParentID = @ParentID;
+
+    RETURN;
+END;
+GO
+CREATE FUNCTION dbo.fn_GetDefaultAccount(@BranchID INT)
+RETURNS TABLE
+AS
+RETURN (
+    SELECT d.MapID, d.TreeID, t.NameAR, t.NameEN, d.Status
+    FROM dbo.tblDefaultAccountMap d
+    INNER JOIN dbo.tblAccountsTree t ON d.TreeID = t.TreeID
+    WHERE d.BranchID = @BranchID
+);
+GO
+
+---------------------------------------------------
+-- 📂 مراكز التكلفة
+---------------------------------------------------
+---------------------------------------------------
+-- Function: إرجاع اسم التصنيف بالعربي
+---------------------------------------------------
+CREATE FUNCTION dbo.FN_GetCostcenterCategoryNameAr(@CategoryID INT)
+RETURNS NVARCHAR(50)
+AS
+BEGIN
+    DECLARE @Name NVARCHAR(50);
+    SELECT @Name = CategoryNameAr
+    FROM tblCostcenterCategory
+    WHERE CategoryID = @CategoryID;
+    RETURN @Name;
+END;
+GO
+
+---------------------------------------------------
+-- Function: إرجاع اسم مركز التكلفة (عربي/إنجليزي)
+---------------------------------------------------
+CREATE FUNCTION dbo.FN_GetCostcenterName(@CostcenterID INT, @Lang NVARCHAR(2))
+RETURNS NVARCHAR(100)
+AS
+BEGIN
+    DECLARE @Name NVARCHAR(100);
+    IF @Lang = 'AR'
+        SELECT @Name = CostcenterNameAr FROM tblCostcenter WHERE CostcenterID = @CostcenterID;
+    ELSE
+        SELECT @Name = CostcenterNameEn FROM tblCostcenter WHERE CostcenterID = @CostcenterID;
+    RETURN @Name;
+END;
+GO
+
+---------------------------------------------------
+-- Function: إرجاع اسم مركز التكلفة الافتراضي المرتبط بالحساب
+---------------------------------------------------
+CREATE FUNCTION dbo.FN_GetAccountDefaultCostcenterName(@AccountTreeID INT)
+RETURNS NVARCHAR(200)
+AS
+BEGIN
+    DECLARE @Name NVARCHAR(200);
+    SELECT TOP 1 @Name = t.NameAr
+    FROM tblAccountCostcenter ac
+    INNER JOIN tblAccountsTree t ON ac.CostcenterTreeID = t.TreeID
+    WHERE ac.AccountTreeID = @AccountTreeID AND ac.IsDefault = 1;
+    RETURN @Name;
+END;
+GO
+---------------------------------------------------
+-- Function: إرجاع الاسم بالعربي من الشجرة
+---------------------------------------------------
+CREATE FUNCTION dbo.FN_GetDOCTypeNameAr(@DOCTypeID INT)
+RETURNS NVARCHAR(100)
+AS
+BEGIN
+    DECLARE @Name NVARCHAR(100);
+    SELECT @Name = DOCTypeNameAr
+    FROM tblDOCType
+    WHERE DOCTypeID = @DOCTypeID;
+    RETURN @Name;
+END;
+GO
+---------------------------------------------------
+-- Function: إرجاع اسم المستند بالعربي
+---------------------------------------------------
+CREATE FUNCTION dbo.FN_GetDocNameAr(@DocID INT)
+RETURNS NVARCHAR(200)
+AS
+BEGIN
+    DECLARE @Name NVARCHAR(200);
+    SELECT @Name = DocNameAr
+    FROM tblDoc
+    WHERE DocID = @DocID;
+    RETURN @Name;
+END;
+GO
+-- ID لمركز التكلفة الافتراضي للحساب
+CREATE FUNCTION dbo.FN_GetAccountDefaultCostcenterID(@AccountTreeID INT)
+RETURNS INT
+AS
+BEGIN
+    DECLARE @CostcenterTreeID INT;
+    SELECT TOP 1 @CostcenterTreeID = ac.CostcenterTreeID
+    FROM dbo.tblAccountCostcenter ac
+    WHERE ac.AccountTreeID = @AccountTreeID AND ac.IsDefault = 1;
+    RETURN @CostcenterTreeID;
+END;
+GO
+-- كل مراكز التكلفة المرتبطة بحساب بنسبها
+CREATE FUNCTION dbo.fn_GetAccountCostcenters(@AccountTreeID INT)
+RETURNS TABLE
+AS
+RETURN (
+    SELECT 
+        ac.AccountCostcenterID,
+        ac.AccountTreeID,
+        ac.CostcenterTreeID,
+        t.NameAR AS CostcenterNameAr,
+        t.NameEN AS CostcenterNameEn,
+        ac.Percentage,
+        ac.IsDefault
+    FROM dbo.tblAccountCostcenter ac
+    INNER JOIN dbo.tblAccountsTree t ON t.TreeID = ac.CostcenterTreeID
+    WHERE ac.AccountTreeID = @AccountTreeID
+);
+GO
+-- هل للحساب مركز تكلفة افتراضي؟
+CREATE FUNCTION dbo.FN_HasDefaultCostcenter(@AccountTreeID INT)
+RETURNS BIT
+AS
+BEGIN
+    DECLARE @Has BIT = 0;
+    IF EXISTS (
+        SELECT 1 
+        FROM dbo.tblAccountCostcenter 
+        WHERE AccountTreeID = @AccountTreeID AND IsDefault = 1
+    )
+        SET @Has = 1;
+    RETURN @Has;
+END;
+GO
+CREATE FUNCTION dbo.FN_GetDocTypeAccountTreeName(@DocTypeAccountID INT)
+RETURNS NVARCHAR(200)
+AS
+BEGIN
+    DECLARE @Name NVARCHAR(200);
+    SELECT @Name = t.NameAr
+    FROM tblDocTypeAccount dta
+    INNER JOIN tblAccountsTree t ON dta.TreeID = t.TreeID
+    WHERE dta.DocTypeAccountID = @DocTypeAccountID;
+    RETURN @Name;
+END;
+GO
+CREATE FUNCTION dbo.FN_GetDocEffectCostcenterName(@DocEffectID INT)
+RETURNS NVARCHAR(200)
+AS
+BEGIN
+    DECLARE @Name NVARCHAR(200);
+    SELECT @Name = t.NameAr
+    FROM tblDocEffect de
+    INNER JOIN tblAccountsTree t ON de.CostcenterTreeID = t.TreeID
+    WHERE de.DocEffectID = @DocEffectID;
+    RETURN @Name;
+END;
+GO
+---------------------------------------------------
+-- Function: إرجاع اسم مركز التكلفة المرتبط بالحساب
+---------------------------------------------------
+
+CREATE FUNCTION dbo.FN_GetDocEffectValue(@DocEffectID INT)
+RETURNS DECIMAL(18,2)
+AS
+BEGIN
+    DECLARE @Value DECIMAL(18,2);
+    SELECT @Value = EffectValue
+    FROM tblDocEffect
+    WHERE DocEffectID = @DocEffectID;
+    RETURN @Value;
+END;
+GO
+CREATE FUNCTION dbo.FN_GetDocEffectAccountName(@DocEffectID INT)
+RETURNS NVARCHAR(200)
+AS
+BEGIN
+    DECLARE @Name NVARCHAR(200);
+    SELECT @Name = t.NameAr
+    FROM tblDocEffect de
+    INNER JOIN tblAccountsTree t ON de.AccountTreeID = t.TreeID
+    WHERE de.DocEffectID = @DocEffectID;
+    RETURN @Name;
+END;
+GO
+
+CREATE FUNCTION dbo.fn_GetAccountActs(@TreeID INT)
+RETURNS TABLE
+AS
+RETURN (
+    SELECT ActID, ActName
+    FROM dbo.tblAccountActs
+    WHERE TreeID = @TreeID
+);
+GO
+
+CREATE FUNCTION dbo.FN_GetDocEffectType(@DocEffectTYPEID INT)
+RETURNS NVARCHAR(200)
+AS
+BEGIN
+    DECLARE @Type NVARCHAR(200);
+    SELECT @Type = EffectTypeNameAr
+    FROM tblDocEffectTYPE
+    WHERE DocEffectTYPEID = @DocEffectTYPEID;
+    RETURN @Type;
+END;
+GO
+
+
+CREATE FUNCTION dbo.FN_GetCheckStatus(@CheckID INT)
+RETURNS NVARCHAR(50)
+AS
+BEGIN
+    DECLARE @Status NVARCHAR(50);
+    SELECT @Status = Status
+    FROM tblCheck
+    WHERE CheckID = @CheckID;
+    RETURN @Status;
+END;
+GO
+CREATE FUNCTION dbo.FN_GetBankTransferAmount(@TransferID INT)
+RETURNS DECIMAL(18,2)
+AS
+BEGIN
+    DECLARE @Amount DECIMAL(18,2);
+    SELECT @Amount = Amount
+    FROM tblBankTransfer
+    WHERE TransferID = @TransferID;
+    RETURN @Amount;
+END;
+GO
+CREATE FUNCTION dbo.FN_GetCatchReceiptAmount(@CatchReceiptID INT)
+RETURNS DECIMAL(18,2)
+AS
+BEGIN
+    DECLARE @Amount DECIMAL(18,2);
+    SELECT @Amount = Amount
+    FROM tblCatchReceipt
+    WHERE CatchReceiptID = @CatchReceiptID;
+    RETURN @Amount;
+END;
+GO
+-- إرجاع رصيد الدائن
+CREATE FUNCTION dbo.FN_GetCreditorBalance(@CreditorID INT)
+RETURNS DECIMAL(18,2)
+AS
+BEGIN
+    DECLARE @Balance DECIMAL(18,2);
+    SELECT @Balance = Balance FROM tblCreditor WHERE CreditorID = @CreditorID;
+    RETURN @Balance;
+END;
+GO
+
+-- إرجاع رصيد المدين
+CREATE FUNCTION dbo.FN_GetDebtorBalance(@DebtorID INT)
+RETURNS DECIMAL(18,2)
+AS
+BEGIN
+    DECLARE @Balance DECIMAL(18,2);
+    SELECT @Balance = Balance FROM tblDebtor WHERE DebtorID = @DebtorID;
+    RETURN @Balance;
+END;
+GO
+CREATE FUNCTION dbo.FN_GetBankDifference(@ReconciliationID INT)
+RETURNS DECIMAL(18,2)
+AS
+BEGIN
+    DECLARE @Diff DECIMAL(18,2);
+    SELECT @Diff = Difference
+    FROM tblBankReconciliation
+    WHERE ReconciliationID = @ReconciliationID;
+    RETURN @Diff;
+END;
+GO
+CREATE FUNCTION dbo.FN_GetVoucherInfo(@VoucherID INT)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT 
+        VoucherID,
+        DocID,
+        BoxID,
+        TreasuryID,
+        VoucherType,
+        VoucherDate,
+        RefNo,
+        CurrencyID,
+        IsDeleted
+    FROM tblVoucher
+    WHERE VoucherID = @VoucherID
+);
+GO
+CREATE FUNCTION dbo.FN_GetVoucherTotal(@VoucherID INT)
+RETURNS DECIMAL(18,2)
+AS
+BEGIN
+    DECLARE @Total DECIMAL(18,2);
+    SELECT @Total = SUM(Total)
+    FROM tblVoucherDetails
+    WHERE VoucherID = @VoucherID;
+    RETURN ISNULL(@Total,0);
+END;
+GO
+CREATE FUNCTION dbo.FN_GetVoucherTotalQuantity(@VoucherDetailID INT)
+RETURNS DECIMAL(18,2)
+AS
+BEGIN
+    DECLARE @TotQuan DECIMAL(18,2);
+    SELECT @TotQuan = TotalQuantity
+    FROM tblVoucherDetails
+    WHERE VoucherDetailID = @VoucherDetailID;
+    RETURN @TotQuan;
+END;
+GO
+CREATE FUNCTION dbo.FN_GetCatchReceiptExtra(@CatchReceiptID INT)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT 
+        CatchReceiptID,
+        PatientID,
+        CompanyID,
+        EntryID,
+        Cash,
+        BankName,
+        ChickNo,
+        Payee,
+        Approved,
+        CollecterID,
+        CashierID,
+        VendorID
+    FROM tblCatchReceipt
+    WHERE CatchReceiptID = @CatchReceiptID
+);
+GO
+CREATE FUNCTION dbo.FN_GetCheckExtra(@CheckID INT)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT 
+        CheckID,
+        VendorID,
+        Details
+    FROM tblCheck
+    WHERE CheckID = @CheckID
+);
+GO
+CREATE FUNCTION dbo.FN_GetBoxInfo(@BoxID INT)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT 
+        BoxID,
+        BoxNameAr,
+        BoxNameEn,
+        AccountTreeID,
+        BoxCurrency,
+        BoxCelling,
+        BranchID
+    FROM tblAccountBox
+    WHERE BoxID = @BoxID
+);
+GO
+CREATE FUNCTION dbo.FN_GetTreasuryInfo(@TreasuryID INT)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT 
+        TreasuryID,
+        TreasuryNameAr,
+        TreasuryNameEn,
+        TreasuryType,
+        AccountTreeID
+    FROM tblTreasury
+    WHERE TreasuryID = @TreasuryID
+);
+GO
+CREATE FUNCTION dbo.FN_GetCreditorExtra(@CreditorID INT)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT 
+        CreditorID,
+        DOCTypeID,
+        AccountNatural,
+        TextBox
+    FROM tblCreditor
+    WHERE CreditorID = @CreditorID
+);
+GO
+CREATE FUNCTION dbo.FN_GetDebtorExtra(@DebtorID INT)
+RETURNS INT
+AS
+BEGIN
+    DECLARE @DocTypeBasicID INT;
+    SELECT @DocTypeBasicID = DOCTypeBasicID
+    FROM tblDebtor
+    WHERE DebtorID = @DebtorID;
+    RETURN @DocTypeBasicID;
+END;
+GO
+CREATE FUNCTION dbo.FN_GetExpenseAmount(@ExpenseID INT)
+RETURNS DECIMAL(18,2)
+AS
+BEGIN
+    DECLARE @Amount DECIMAL(18,2);
+    SELECT @Amount = Amount FROM tblExpenses WHERE ExpenseID = @ExpenseID;
+    RETURN @Amount;
+END;
+GO
+CREATE FUNCTION dbo.FN_GetAssetCurrentValue(@AssetID INT)
+RETURNS DECIMAL(18,2)
+AS
+BEGIN
+    DECLARE @Value DECIMAL(18,2);
+    SELECT @Value = CurrentValue FROM tblFixedAsset WHERE AssetID = @AssetID;
+    RETURN @Value;
+END;
+GO
+CREATE FUNCTION dbo.FN_GetDepreciationValue(@DepreciationID INT)
+RETURNS DECIMAL(18,2)
+AS
+BEGIN
+    DECLARE @Value DECIMAL(18,2);
+    SELECT @Value = DepreciationValue FROM tblDepreciation WHERE DepreciationID = @DepreciationID;
+    RETURN @Value;
+END;
+GO
+CREATE FUNCTION dbo.FN_GetPayrollAmount(@PayrollID INT)
+RETURNS DECIMAL(18,2)
+AS
+BEGIN
+    DECLARE @Amount DECIMAL(18,2);
+    SELECT @Amount = SalaryAmount FROM tblPayroll WHERE PayrollID = @PayrollID;
+    RETURN @Amount;
+END;
+GO
+CREATE FUNCTION dbo.fn_GetTotals(@BillID INT)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT 
+        SUM(Debit) AS TotalDebit,
+        SUM(Credit) AS TotalCredit
+    FROM tblSalesBillDetails
+    WHERE BillID = @BillID
+);
+GO

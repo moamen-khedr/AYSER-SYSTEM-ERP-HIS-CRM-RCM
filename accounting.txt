@@ -1,0 +1,586 @@
+---------------------------------------------------
+-- جدول موحد لشجرة الحسابات
+---------------------------------------------------
+CREATE TABLE [dbo].[tblAccountsTree](
+    [TreeID] INT IDENTITY(1,1) NOT NULL,
+    [TreeType] NVARCHAR(20) NOT NULL,       -- Account / Document / Costcenter
+    [CodeAR] NVARCHAR(50) NULL,
+    [CodeEN] NVARCHAR(50) NULL,
+    [NameAR] NVARCHAR(200) NULL,
+    [NameEN] NVARCHAR(200) NULL,
+    [ParentID] INT NULL,                    -- الأب
+    [LevelID] INT NULL,                     -- المستوى
+    [IsLeaf] BIT NULL,                      -- هل هو نهائي
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblAccountsTree] PRIMARY KEY CLUSTERED ([TreeID] ASC)
+);
+CREATE TABLE [dbo].[tblDefaultAccountMap](
+    [MapID] INT IDENTITY(1,1) NOT NULL,
+    [TreeID] INT NOT NULL,          -- يربط بالحساب في الشجرة
+    [BranchID] SMALLINT NOT NULL,   -- الفرع
+    [Status] TINYINT NOT NULL,      -- الحالة (نشط/مغلق)
+ CONSTRAINT [PK_tblDefaultAccountMap] PRIMARY KEY CLUSTERED ([MapID] ASC),
+ CONSTRAINT [FK_DefaultAccount_Tree] FOREIGN KEY ([TreeID]) REFERENCES [dbo].[tblAccountsTree]([TreeID])
+);
+CREATE TABLE [dbo].[tblAccountActs](
+    [ActID] INT IDENTITY(1,1) NOT NULL,
+    [TreeID] INT NOT NULL,          -- يربط بالحساب في الشجرة
+    [ActName] NVARCHAR(50) NOT NULL,
+ CONSTRAINT [PK_tblAccountActs] PRIMARY KEY CLUSTERED ([ActID] ASC),
+ CONSTRAINT [FK_Acts_Tree] FOREIGN KEY ([TreeID]) REFERENCES [dbo].[tblAccountsTree]([TreeID])
+);
+---------------------------------------------------
+-- جدول موحد لتصنيفات مراكز التكلفة
+---------------------------------------------------
+CREATE TABLE [dbo].[tblCostcenterCategory](
+    [CategoryID] INT IDENTITY(1,1) NOT NULL,
+    [CategoryType] NVARCHAR(20) NOT NULL,   -- Basic / First / Second / Third / Type
+    [CategoryCodeAr] NVARCHAR(50) NULL,
+    [CategoryCodeEn] NVARCHAR(50) NULL,
+    [CategoryNameAr] NVARCHAR(50) NULL,
+    [CategoryNameEn] NVARCHAR(50) NULL,
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblCostcenterCategory] PRIMARY KEY CLUSTERED ([CategoryID] ASC)
+);
+GO
+---------------------------------------------------
+-- جدول أنواع المستندات (DOCType)
+---------------------------------------------------
+CREATE TABLE [dbo].[tblDOCType](
+    [DOCTypeID] INT IDENTITY(1,1) NOT NULL,
+    [TreeID] INT NOT NULL,                 -- ربط على AccountsTree (TreeType = Document)
+    [DOCTypeCodeAr] NVARCHAR(50) NULL,
+    [DOCTypeCodeEn] NVARCHAR(50) NULL,
+    [DOCTypeNameAr] NVARCHAR(100) NULL,
+    [DOCTypeNameEn] NVARCHAR(100) NULL,
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblDOCType] PRIMARY KEY CLUSTERED ([DOCTypeID] ASC),
+ CONSTRAINT [FK_tblDOCType_AccountsTree] FOREIGN KEY ([TreeID]) REFERENCES [dbo].[tblAccountsTree]([TreeID])
+);
+GO
+---------------------------------------------------
+-- جدول مراكز التكلفة الموحد
+---------------------------------------------------
+CREATE TABLE [dbo].[tblCostcenter](
+    [CostcenterID] INT IDENTITY(1,1) NOT NULL,
+    [TreeID] INT NOT NULL,                 -- ربط بالشجرة الموحدة tblAccountsTree
+    [CategoryID] INT NULL,                 -- ربط بالتصنيفات الموحدة tblCostcenterCategory
+    [CostcenterNo] NVARCHAR(50) NULL,
+    [CostcenterNameAr] NVARCHAR(100) NULL,
+    [CostcenterNameEn] NVARCHAR(100) NULL,
+    [Details] NVARCHAR(MAX) NULL,
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblCostcenter] PRIMARY KEY CLUSTERED ([CostcenterID] ASC),
+ CONSTRAINT [FK_tblCostcenter_Tree] FOREIGN KEY ([TreeID]) REFERENCES [dbo].[tblAccountsTree]([TreeID]),
+ CONSTRAINT [FK_tblCostcenter_Category] FOREIGN KEY ([CategoryID]) REFERENCES [dbo].[tblCostcenterCategory]([CategoryID])
+);
+GO
+
+---------------------------------------------------
+-- جدول المستندات (Doc)
+---------------------------------------------------
+CREATE TABLE [dbo].[tblDoc](
+    [DocID] INT IDENTITY(1,1) NOT NULL,
+    [DOCTypeID] INT NOT NULL,              -- ربط على أنواع المستندات
+    [TreeID] INT NOT NULL,                 -- ربط على الشجرة الموحدة (AccountsTree)
+    [DocCodeAr] NVARCHAR(50) NULL,
+    [DocCodeEn] NVARCHAR(50) NULL,
+    [DocNameAr] NVARCHAR(200) NULL,
+    [DocNameEn] NVARCHAR(200) NULL,
+    [DocDate] DATETIME NULL,
+    [Amount] DECIMAL(18,2) NULL,
+    [Notes] NVARCHAR(MAX) NULL,
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblDoc] PRIMARY KEY CLUSTERED ([DocID] ASC),
+ CONSTRAINT [FK_tblDoc_DOCType] FOREIGN KEY ([DOCTypeID]) REFERENCES [dbo].[tblDOCType]([DOCTypeID]),
+ CONSTRAINT [FK_tblDoc_AccountsTree] FOREIGN KEY ([TreeID]) REFERENCES [dbo].[tblAccountsTree]([TreeID])
+);
+GO
+---------------------------------------------------
+-- جدول ربط أنواع المستندات بالشجرة (الحسابات/مراكز التكلفة)
+---------------------------------------------------
+CREATE TABLE [dbo].[tblDocTypeAccount](
+    [DocTypeAccountID] INT IDENTITY(1,1) NOT NULL,
+    [DOCTypeID] INT NOT NULL,              -- ربط على أنواع المستندات
+    [TreeID] INT NOT NULL,                 -- ربط على الشجرة الموحدة (AccountsTree)
+    [IsDefault] BIT NULL,                  -- هل هو الحساب الافتراضي لهذا النوع من المستندات
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblDocTypeAccount] PRIMARY KEY CLUSTERED ([DocTypeAccountID] ASC),
+ CONSTRAINT [FK_tblDocTypeAccount_DOCType] FOREIGN KEY ([DOCTypeID]) REFERENCES [dbo].[tblDOCType]([DOCTypeID]),
+ CONSTRAINT [FK_tblDocTypeAccount_AccountsTree] FOREIGN KEY ([TreeID]) REFERENCES [dbo].[tblAccountsTree]([TreeID])
+);
+GO
+---------------------------------------------------
+-- جدول التأثيرات الرئيسية للمستندات
+---------------------------------------------------
+CREATE TABLE [dbo].[tblDocEffect](
+    [DocEffectID] INT IDENTITY(1,1) NOT NULL,
+    [DocID] INT NOT NULL,                  -- ربط على المستند
+    [TreeID] INT NOT NULL,                 -- ربط على الشجرة (الحساب/مركز التكلفة)
+    [EffectValue] DECIMAL(18,2) NULL,      -- قيمة التأثير
+    [EffectDate] DATETIME NULL,
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblDocEffect] PRIMARY KEY CLUSTERED ([DocEffectID] ASC),
+ CONSTRAINT [FK_tblDocEffect_Doc] FOREIGN KEY ([DocID]) REFERENCES [dbo].[tblDoc]([DocID]),
+ CONSTRAINT [FK_tblDocEffect_Tree] FOREIGN KEY ([TreeID]) REFERENCES [dbo].[tblAccountsTree]([TreeID])
+);
+GO
+---------------------------------------------------
+-- جدول تفاصيل التأثيرات
+---------------------------------------------------
+CREATE TABLE [dbo].[tblDocEffectDetails](
+    [DocEffectDetailsID] INT IDENTITY(1,1) NOT NULL,
+    [DocEffectID] INT NOT NULL,            -- ربط على التأثير الرئيسي
+    [DetailNameAr] NVARCHAR(100) NULL,
+    [DetailNameEn] NVARCHAR(100) NULL,
+    [DetailValue] DECIMAL(18,2) NULL,
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblDocEffectDetails] PRIMARY KEY CLUSTERED ([DocEffectDetailsID] ASC),
+ CONSTRAINT [FK_tblDocEffectDetails_DocEffect] FOREIGN KEY ([DocEffectID]) REFERENCES [dbo].[tblDocEffect]([DocEffectID])
+);
+GO
+---------------------------------------------------
+-- جدول أنواع التأثيرات
+---------------------------------------------------
+CREATE TABLE [dbo].[tblDocEffectTYPE](
+    [DocEffectTYPEID] INT IDENTITY(1,1) NOT NULL,
+    [DocEffectID] INT NOT NULL,            -- ربط على التأثير الرئيسي
+    [EffectTypeNameAr] NVARCHAR(100) NULL,
+    [EffectTypeNameEn] NVARCHAR(100) NULL,
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblDocEffectTYPE] PRIMARY KEY CLUSTERED ([DocEffectTYPEID] ASC),
+ CONSTRAINT [FK_tblDocEffectTYPE_DocEffect] FOREIGN KEY ([DocEffectID]) REFERENCES [dbo].[tblDocEffect]([DocEffectID])
+);
+GO
+---------------------------------------------------
+-- جدول ربط الحسابات بمراكز التكلفة
+---------------------------------------------------
+CREATE TABLE [dbo].[tblAccountCostcenter](
+    [AccountCostcenterID] INT IDENTITY(1,1) NOT NULL,
+    [AccountTreeID] INT NOT NULL,          -- ربط على الشجرة (TreeType = Account)
+    [CostcenterTreeID] INT NOT NULL,       -- ربط على الشجرة (TreeType = Costcenter)
+    [Percentage] DECIMAL(5,2) NULL,        -- نسبة التوزيع (اختياري)
+    [IsDefault] BIT NULL,                  -- هل هو الربط الافتراضي
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblAccountCostcenter] PRIMARY KEY CLUSTERED ([AccountCostcenterID] ASC),
+ CONSTRAINT [FK_tblAccountCostcenter_AccountTree] FOREIGN KEY ([AccountTreeID]) REFERENCES [dbo].[tblAccountsTree]([TreeID]),
+ CONSTRAINT [FK_tblAccountCostcenter_CostcenterTree] FOREIGN KEY ([CostcenterTreeID]) REFERENCES [dbo].[tblAccountsTree]([TreeID])
+);
+GO
+---------------------------------------------------
+-- جدول البنوك الرئيسية
+---------------------------------------------------
+CREATE TABLE [dbo].[tblBankFile](
+    [BankID] INT IDENTITY(1,1) NOT NULL,
+    [BankNameAr] NVARCHAR(200) NOT NULL,
+    [BankNameEn] NVARCHAR(200) NULL,
+    [AccountNumber] NVARCHAR(50) NULL,
+    [BranchNameAr] NVARCHAR(200) NULL,
+    [BranchNameEn] NVARCHAR(200) NULL,
+    BankCurrency TINYINT NULL,       -- العملة
+    BankCelling INT NULL,            -- السقف
+    BankCountry INT NULL,            -- الدولة
+    BankCity INT NULL,               -- المدينة
+    BankArea INT NULL,               -- المنطقة
+    BankTel NVARCHAR(16) NULL,       -- التليفون
+    BankMobile NVARCHAR(16) NULL,    -- الموبايل
+    BankNotes NVARCHAR(MAX) NULL,    -- ملاحظات
+    InitialBalance DECIMAL(18,2) NULL, -- الرصيد الافتتاحي
+    UserID INT NULL,                 -- المستخدم
+    UserGroupID INT NULL,            -- مجموعة المستخدم
+    StockID INT NULL,              -- المخزن المرتبط
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblBankFile] PRIMARY KEY CLUSTERED ([BankID] ASC)
+);
+GO
+ ---------------------------------------------------
+-- جدول التحويلات البنكية
+---------------------------------------------------
+CREATE TABLE [dbo].[tblBankTransfer](
+    [TransferID] INT IDENTITY(1,1) NOT NULL,
+    [FromBankID] INT NOT NULL,             -- البنك المحول منه
+    [ToBankID] INT NOT NULL,               -- البنك المحول إليه
+    [Amount] DECIMAL(18,2) NOT NULL,       -- قيمة التحويل
+    [TransferDate] DATETIME NOT NULL,      -- تاريخ التحويل
+    [ReferenceNumber] NVARCHAR(50) NULL,   -- رقم مرجعي للتحويل
+    [Notes] NVARCHAR(200) NULL,
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblBankTransfer] PRIMARY KEY CLUSTERED ([TransferID] ASC),
+ CONSTRAINT [FK_tblBankTransfer_FromBank] FOREIGN KEY ([FromBankID]) REFERENCES [dbo].[tblBankFile]([BankID]),
+ CONSTRAINT [FK_tblBankTransfer_ToBank] FOREIGN KEY ([ToBankID]) REFERENCES [dbo].[tblBankFile]([BankID])
+);
+GO
+CREATE TABLE [dbo].[tblAccountBox](
+    BoxID INT IDENTITY(1,1) NOT NULL,
+    BoxNameAr NVARCHAR(200) NOT NULL,
+    BoxNameEn NVARCHAR(200) NULL,
+    AccountTreeID INT NOT NULL,      -- ربط بالحساب من الشجرة
+    BoxCurrency TINYINT NULL,
+    BoxCelling INT NULL,
+    BranchID INT NULL,
+    Dis DATETIME NULL,
+    UsrIns INT NULL,
+    TimIns DATETIME NULL,
+    UsrUpd INT NULL,
+    TimUpd DATETIME NULL,
+ CONSTRAINT [PK_tblAccountBox] PRIMARY KEY CLUSTERED (BoxID ASC),
+ CONSTRAINT [FK_tblAccountBox_AccountTree] FOREIGN KEY (AccountTreeID) REFERENCES [dbo].[tblAccountsTree]([TreeID])
+);
+GO
+
+CREATE TABLE [dbo].[tblTreasury](
+    TreasuryID INT IDENTITY(1,1) NOT NULL,
+    TreasuryNameAr NVARCHAR(200) NOT NULL,
+    TreasuryNameEn NVARCHAR(200) NULL,
+    TreasuryType INT NULL,           -- نوع الخزنة
+    AccountTreeID INT NOT NULL,      -- ربط بالحساب من الشجرة
+    Dis DATETIME NULL,
+    UsrIns INT NULL,
+    TimIns DATETIME NULL,
+    UsrUpd INT NULL,
+    TimUpd DATETIME NULL,
+ CONSTRAINT [PK_tblTreasury] PRIMARY KEY CLUSTERED (TreasuryID ASC),
+ CONSTRAINT [FK_tblTreasury_AccountTree] FOREIGN KEY (AccountTreeID) REFERENCES [dbo].[tblAccountsTree]([TreeID])
+);
+GO
+CREATE TABLE [dbo].[tblVoucher](
+    VoucherID INT IDENTITY(1,1) NOT NULL,
+    DocID INT NOT NULL,              -- ربط بالمستند
+    BoxID INT NULL,                  -- الصندوق المرتبط
+    TreasuryID INT NULL,             -- الخزنة المرتبطة
+    VoucherType INT NOT NULL,        -- نوع السند (توريد/صرف)
+    VoucherDate DATETIME NOT NULL,
+    RefNo NVARCHAR(50) NULL,
+    Notes NVARCHAR(MAX) NULL,
+    CurrencyID INT NULL,      -- omla (العملة)
+    IsDeleted BIT NULL,       -- is_deleted (حالة الحذف)
+    Dis DATETIME NULL,
+    UsrIns INT NULL,
+    TimIns DATETIME NULL,
+    UsrUpd INT NULL,
+    TimUpd DATETIME NULL,
+ CONSTRAINT [PK_tblVoucher] PRIMARY KEY CLUSTERED (VoucherID ASC),
+ CONSTRAINT [FK_tblVoucher_Doc] FOREIGN KEY (DocID) REFERENCES [dbo].[tblDoc]([DocID]),
+ CONSTRAINT [FK_tblVoucher_Box] FOREIGN KEY (BoxID) REFERENCES [dbo].[tblAccountBox]([BoxID]),
+ CONSTRAINT [FK_tblVoucher_Treasury] FOREIGN KEY (TreasuryID) REFERENCES [dbo].[tblTreasury]([TreasuryID])
+);
+GO
+CREATE TABLE [dbo].[tblVoucherDetails](
+    VoucherDetailID INT IDENTITY(1,1) NOT NULL,
+    VoucherID INT NOT NULL,
+    ItemID INT NULL,
+    UnitID INT NULL,
+    Quantity DECIMAL(18,2) NULL,
+    Price DECIMAL(18,2) NULL,
+    Total DECIMAL(18,2) NULL,
+    TotalQuantity DECIMAL(18,2) NULL,  -- totquan (إجمالي الكمية)
+    AccountTreeID INT NULL,       -- ربط بالحساب في الشجرة
+    Debit DECIMAL(18,2) NULL,     -- مدين
+    Credit DECIMAL(18,2) NULL,    -- دائن
+    CenterID INT NULL,            -- مركز تكلفة
+    Notes NVARCHAR(500) NULL,
+    CurrencyID INT NULL,
+    AmountForeign DECIMAL(18,2) NULL,
+    [Dis] [datetime] NULL,
+    [UsrIns] [int] NULL,
+    [TimIns] [datetime] NULL,
+    [UsrUpd] [int] NULL,
+    [TimUpd] [datetime] NULL
+ CONSTRAINT [FK_tblVoucherDetails_AccountTree] FOREIGN KEY (AccountTreeID) REFERENCES [dbo].[tblAccountsTree](TreeID),
+ CONSTRAINT [PK_tblVoucherDetails] PRIMARY KEY CLUSTERED (VoucherDetailID ASC),
+ CONSTRAINT [FK_tblVoucherDetails_Voucher] FOREIGN KEY (VoucherID) REFERENCES [dbo].[tblVoucher]([VoucherID])
+);
+GO
+CREATE TABLE [dbo].[tblReceiptVoucher](
+    ReceiptVoucherID INT IDENTITY(1,1) NOT NULL,
+    DocID INT NOT NULL,                  -- ربط بالمستند
+    BankID INT NULL,                     -- البنك المستلم
+    BoxID INT NULL,                      -- الصندوق
+    TreasuryID INT NULL,                 -- الخزنة
+    ReceiptDate DATETIME NOT NULL,       -- تاريخ القبض
+    Amount DECIMAL(18,2) NOT NULL,       -- قيمة السند
+    ReferenceNumber NVARCHAR(50) NULL,   -- رقم مرجعي
+    Notes NVARCHAR(MAX) NULL,
+    CustomerID INT NULL,                 -- العميل
+    PatientID INT NULL,                  -- المريض
+    CompanyID INT NULL,                  -- الشركة
+    VendorID INT NULL,                   -- المورد
+    Cash DECIMAL(18,2) NULL,             -- قيمة نقدية
+    ChickNo NVARCHAR(50) NULL,           -- رقم شيك
+    Payee NVARCHAR(200) NULL,            -- المستفيد
+    Approved INT NULL,                   -- حالة الموافقة
+    CollecterID INT NULL,                -- المحصل
+    CashierID INT NULL,                  -- أمين الصندوق
+    CurrencyID INT NULL,                 -- العملة
+    [Dis] [datetime] NULL,
+    [UsrIns] [int] NULL,
+    [TimIns] [datetime] NULL,
+    [UsrUpd] [int] NULL,
+    [TimUpd] [datetime] NULL
+ CONSTRAINT [PK_tblReceiptVoucher] PRIMARY KEY CLUSTERED (ReceiptVoucherID ASC)
+);
+GO
+CREATE TABLE [dbo].[tblReceiptVoucherDetails](
+    ReceiptDetailID INT IDENTITY(1,1) NOT NULL,
+    ReceiptVoucherID INT NOT NULL FOREIGN KEY REFERENCES [dbo].[tblReceiptVoucher](ReceiptVoucherID),
+    AccountTreeID INT NOT NULL,          -- الحساب من الشجرة
+    Debit DECIMAL(18,2) NULL,            -- مدين
+    Credit DECIMAL(18,2) NULL,           -- دائن
+    Notes NVARCHAR(500) NULL,
+    CurrencyID INT NULL,
+    AmountForeign DECIMAL(18,2) NULL,
+    [Dis] [datetime] NULL,
+    [UsrIns] [int] NULL,
+    [TimIns] [datetime] NULL,
+    [UsrUpd] [int] NULL,
+    [TimUpd] [datetime] NULL
+ CONSTRAINT [PK_tblReceiptVoucherDetails] PRIMARY KEY CLUSTERED (ReceiptDetailID ASC)
+);
+GO
+CREATE TABLE [dbo].[tblPaymentVoucher](
+    PaymentVoucherID INT IDENTITY(1,1) NOT NULL,
+    DocID INT NOT NULL,                  -- ربط بالمستند
+    BankID INT NULL,                     -- البنك الدافع
+    BoxID INT NULL,                      -- الصندوق
+    TreasuryID INT NULL,                 -- الخزنة
+    PaymentDate DATETIME NOT NULL,       -- تاريخ الصرف
+    Amount DECIMAL(18,2) NOT NULL,       -- قيمة السند
+    ReferenceNumber NVARCHAR(50) NULL,   -- رقم مرجعي
+    Notes NVARCHAR(MAX) NULL,
+    VendorID INT NULL,                   -- المورد
+    EmployeeID INT NULL,                 -- الموظف
+    ServiceID INT NULL,                  -- خدمة
+    Cash DECIMAL(18,2) NULL,             -- قيمة نقدية
+    ChickNo NVARCHAR(50) NULL,           -- رقم شيك
+    Payee NVARCHAR(200) NULL,            -- المستفيد
+    Approved INT NULL,                   -- حالة الموافقة
+    CashierID INT NULL,                  -- أمين الصندوق
+    CurrencyID INT NULL,                 -- العملة
+    [Dis] [datetime] NULL,
+    [UsrIns] [int] NULL,
+    [TimIns] [datetime] NULL,
+    [UsrUpd] [int] NULL,
+    [TimUpd] [datetime] NULL
+ CONSTRAINT [PK_tblPaymentVoucher] PRIMARY KEY CLUSTERED (PaymentVoucherID ASC)
+);
+GO
+CREATE TABLE [dbo].[tblPaymentVoucherDetails](
+    PaymentDetailID INT IDENTITY(1,1) NOT NULL,
+    PaymentVoucherID INT NOT NULL FOREIGN KEY REFERENCES [dbo].[tblPaymentVoucher](PaymentVoucherID),
+    AccountTreeID INT NOT NULL,          -- الحساب من الشجرة
+    Debit DECIMAL(18,2) NULL,            -- مدين
+    Credit DECIMAL(18,2) NULL,           -- دائن
+    CenterID INT NULL,                   -- مركز تكلفة
+    Notes NVARCHAR(500) NULL,
+    CurrencyID INT NULL,
+    AmountForeign DECIMAL(18,2) NULL,
+    [Dis] [datetime] NULL,
+    [UsrIns] [int] NULL,
+    [TimIns] [datetime] NULL,
+    [UsrUpd] [int] NULL,
+    [TimUpd] [datetime] NULL
+ CONSTRAINT [PK_tblPaymentVoucherDetails] PRIMARY KEY CLUSTERED (PaymentDetailID ASC)
+);
+GO
+---------------------------------------------------
+-- جدول سندات القبض البنكية
+---------------------------------------------------
+CREATE TABLE [dbo].[tblCatchReceipt](
+    [CatchReceiptID] INT IDENTITY(1,1) NOT NULL,
+    [BankID] INT NOT NULL,                 -- البنك المستلم
+    [DocID] INT NOT NULL,                  -- ربط على المستند
+    [Amount] DECIMAL(18,2) NOT NULL,       -- قيمة السند
+    [ReceiptDate] DATETIME NOT NULL,       -- تاريخ السند
+    [ReferenceNumber] NVARCHAR(50) NULL,   -- رقم مرجعي
+    [Notes] NVARCHAR(200) NULL,
+    PatientID INT NULL,          -- المريض
+    CompanyID INT NULL,          -- الشركة
+    EntryID INT NULL,            -- رقم القيد
+    Cash DECIMAL(18,2) NULL,     -- قيمة نقدية
+    BankName NVARCHAR(50) NULL,  -- اسم البنك نصيًا
+    ChickNo NVARCHAR(50) NULL,   -- رقم شيك
+    Payee NVARCHAR(200) NULL,    -- المستفيد
+    Approved INT NULL,           -- حالة الموافقة
+    CollecterID INT NULL,        -- المحصل
+    CashierID INT NULL,          -- أمين الصندوق
+    VendorID INT NULL,           -- المورد
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblCatchReceipt] PRIMARY KEY CLUSTERED ([CatchReceiptID] ASC),
+ CONSTRAINT [FK_tblCatchReceipt_Bank] FOREIGN KEY ([BankID]) REFERENCES [dbo].[tblBankFile]([BankID]),
+ CONSTRAINT [FK_tblCatchReceipt_Doc] FOREIGN KEY ([DocID]) REFERENCES [dbo].[tblDoc]([DocID])
+);
+GO
+---------------------------------------------------
+-- جدول الشيكات
+---------------------------------------------------
+CREATE TABLE [dbo].[tblCheck](
+    [CheckID] INT IDENTITY(1,1) NOT NULL,
+    [BankID] INT NOT NULL,                 -- البنك المسحوب عليه
+    [DocID] INT NOT NULL,                  -- ربط على المستند
+    [CheckNumber] NVARCHAR(50) NOT NULL,   -- رقم الشيك
+    [Amount] DECIMAL(18,2) NOT NULL,       -- قيمة الشيك
+    [IssueDate] DATETIME NOT NULL,         -- تاريخ الإصدار
+    [DueDate] DATETIME NOT NULL,           -- تاريخ الاستحقاق
+    [Status] NVARCHAR(50) NULL,            -- حالة الشيك (مصروف / محصل / مرتجع)
+    [Notes] NVARCHAR(200) NULL,
+    VendorID INT NULL,           -- المورد
+    Details NVARCHAR(MAX) NULL,  -- تفاصيل إضافية
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblCheck] PRIMARY KEY CLUSTERED ([CheckID] ASC),
+ CONSTRAINT [FK_tblCheck_Bank] FOREIGN KEY ([BankID]) REFERENCES [dbo].[tblBankFile]([BankID]),
+ CONSTRAINT [FK_tblCheck_Doc] FOREIGN KEY ([DocID]) REFERENCES [dbo].[tblDoc]([DocID])
+);
+GO
+---------------------------------------------------
+-- جدول الدائنين
+---------------------------------------------------
+CREATE TABLE [dbo].[tblCreditor](
+    [CreditorID] INT IDENTITY(1,1) NOT NULL,
+    [NameAr] NVARCHAR(200) NOT NULL,
+    [NameEn] NVARCHAR(200) NULL,
+    [AccountTreeID] INT NOT NULL,          -- ربط على الحساب
+    [BankID] INT NULL,                     -- البنك المرتبط
+    [Balance] DECIMAL(18,2) NULL,          -- الرصيد
+    DOCTypeID INT NULL,          -- نوع المستند
+    AccountNatural NVARCHAR(50) NULL, -- طبيعة الحساب
+    TextBox NVARCHAR(200) NULL,  -- حقل إضافي
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblCreditor] PRIMARY KEY CLUSTERED ([CreditorID] ASC),
+ CONSTRAINT [FK_tblCreditor_AccountTree] FOREIGN KEY ([AccountTreeID]) REFERENCES [dbo].[tblAccountsTree]([TreeID]),
+ CONSTRAINT [FK_tblCreditor_Bank] FOREIGN KEY ([BankID]) REFERENCES [dbo].[tblBankFile]([BankID])
+);
+GO
+---------------------------------------------------
+-- جدول المدينين
+---------------------------------------------------
+CREATE TABLE [dbo].[tblDebtor](
+    [DebtorID] INT IDENTITY(1,1) NOT NULL,
+    [NameAr] NVARCHAR(200) NOT NULL,
+    [NameEn] NVARCHAR(200) NULL,
+    [AccountTreeID] INT NOT NULL,          -- ربط على الحساب
+    [BankID] INT NULL,                     -- البنك المرتبط
+    [Balance] DECIMAL(18,2) NULL,          -- الرصيد
+    DOCTypeBasicID INT NULL,     -- نوع المستند الأساسي
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblDebtor] PRIMARY KEY CLUSTERED ([DebtorID] ASC),
+ CONSTRAINT [FK_tblDebtor_AccountTree] FOREIGN KEY ([AccountTreeID]) REFERENCES [dbo].[tblAccountsTree]([TreeID]),
+ CONSTRAINT [FK_tblDebtor_Bank] FOREIGN KEY ([BankID]) REFERENCES [dbo].[tblBankFile]([BankID])
+);
+GO
+CREATE TABLE [dbo].[tblExpenses](
+    [ExpenseID] INT IDENTITY(1,1) NOT NULL,
+    [NameAr] NVARCHAR(200) NOT NULL,
+    [NameEn] NVARCHAR(200) NULL,
+    [AccountTreeID] INT NOT NULL,          -- ربط على الحساب
+    [CostcenterTreeID] INT NULL,           -- ربط على مركز تكلفة
+    [Amount] DECIMAL(18,2) NULL,
+    [ExpenseDate] DATETIME NULL,
+    [Notes] NVARCHAR(200) NULL,
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblExpenses] PRIMARY KEY CLUSTERED ([ExpenseID] ASC),
+ CONSTRAINT [FK_tblExpenses_AccountTree] FOREIGN KEY ([AccountTreeID]) REFERENCES [dbo].[tblAccountsTree]([TreeID]),
+ CONSTRAINT [FK_tblExpenses_CostcenterTree] FOREIGN KEY ([CostcenterTreeID]) REFERENCES [dbo].[tblAccountsTree]([TreeID])
+);
+GO
+CREATE TABLE [dbo].[tblFixedAsset](
+    [AssetID] INT IDENTITY(1,1) NOT NULL,
+    [NameAr] NVARCHAR(200) NOT NULL,
+    [NameEn] NVARCHAR(200) NULL,
+    [AccountTreeID] INT NOT NULL,          -- ربط على الحساب
+    [PurchaseDate] DATETIME NULL,
+    [PurchaseValue] DECIMAL(18,2) NULL,
+    [DepreciationRate] DECIMAL(5,2) NULL, -- نسبة الإهلاك
+    [CurrentValue] DECIMAL(18,2) NULL,
+    [Notes] NVARCHAR(200) NULL,
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblFixedAsset] PRIMARY KEY CLUSTERED ([AssetID] ASC),
+ CONSTRAINT [FK_tblFixedAsset_AccountTree] FOREIGN KEY ([AccountTreeID]) REFERENCES [dbo].[tblAccountsTree]([TreeID])
+);
+GO
+CREATE TABLE [dbo].[tblDepreciation](
+    [DepreciationID] INT IDENTITY(1,1) NOT NULL,
+    [AssetID] INT NOT NULL,                -- ربط على الأصل
+    [DepreciationDate] DATETIME NOT NULL,
+    [DepreciationValue] DECIMAL(18,2) NOT NULL,
+    [Notes] NVARCHAR(200) NULL,
+    [Dis] DATETIME NULL,
+    [UsrIns] INT NULL,
+    [TimIns] DATETIME NULL,
+    [UsrUpd] INT NULL,
+    [TimUpd] DATETIME NULL,
+ CONSTRAINT [PK_tblDepreciation] PRIMARY KEY CLUSTERED ([DepreciationID] ASC),
+ CONSTRAINT [FK_tblDepreciation_Asset] FOREIGN KEY ([AssetID]) REFERENCES [dbo].[tblFixedAsset]([AssetID])
+);
+GO

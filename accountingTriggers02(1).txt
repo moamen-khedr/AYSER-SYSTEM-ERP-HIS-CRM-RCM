@@ -1,0 +1,532 @@
+CREATE TRIGGER trg_tblCheck_Log
+ON dbo.tblCheck
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 983; -- رقم مميز للشيكات
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Check Action: BankID=', COALESCE(i.BankID,d.BankID),
+                  ', DocID=', COALESCE(i.DocID,d.DocID),
+                  ', CheckNumber=', COALESCE(i.CheckNumber,d.CheckNumber),
+                  ', Amount=', COALESCE(i.Amount,d.Amount),
+                  ', Status=', COALESCE(i.Status,d.Status)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.CheckID = d.CheckID;
+END;
+GO
+-- Trigger للدائنين
+CREATE TRIGGER trg_tblCreditor_Log
+ON dbo.tblCreditor
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 984;
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Creditor Action: Name=', COALESCE(i.NameAr,d.NameAr),
+                  ', Balance=', COALESCE(i.Balance,d.Balance)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.CreditorID = d.CreditorID;
+END;
+GO
+
+-- Trigger للمدينين
+CREATE TRIGGER trg_tblDebtor_Log
+ON dbo.tblDebtor
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 985;
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Debtor Action: Name=', COALESCE(i.NameAr,d.NameAr),
+                  ', Balance=', COALESCE(i.Balance,d.Balance)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.DebtorID = d.DebtorID;
+END;
+GO
+CREATE TRIGGER trg_tblAccountBox_Log
+ON dbo.tblAccountBox
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 986; -- رقم مميز للصندوق
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'AccountBox Action: BoxID=', COALESCE(i.BoxID,d.BoxID),
+                  ', NameAr=', COALESCE(i.BoxNameAr,d.BoxNameAr),
+                  ', Currency=', COALESCE(i.BoxCurrency,d.BoxCurrency)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.BoxID = d.BoxID;
+END;
+GO
+CREATE TRIGGER trg_tblTreasury_Log
+ON dbo.tblTreasury
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 987; -- رقم مميز للخزنة
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Treasury Action: TreasuryID=', COALESCE(i.TreasuryID,d.TreasuryID),
+                  ', NameAr=', COALESCE(i.TreasuryNameAr,d.TreasuryNameAr),
+                  ', Type=', COALESCE(i.TreasuryType,d.TreasuryType)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.TreasuryID = d.TreasuryID;
+END;
+GO
+CREATE TRIGGER trg_tblVoucher_Log
+ON dbo.tblVoucher
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 988; -- رقم مميز للسندات
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Voucher Action: VoucherID=', COALESCE(i.VoucherID,d.VoucherID),
+                  ', DocID=', COALESCE(i.DocID,d.DocID),
+                  ', Type=', COALESCE(i.VoucherType,d.VoucherType),
+                  ', Amount=', (SELECT SUM(Total) FROM tblVoucherDetails WHERE VoucherID = COALESCE(i.VoucherID,d.VoucherID))),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.VoucherID = d.VoucherID;
+END;
+GO
+CREATE TRIGGER trg_tblVoucherDetails_Log
+ON dbo.tblVoucherDetails
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 989; -- رقم مميز لتفاصيل السندات
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'VoucherDetails Action: VoucherDetailID=', COALESCE(i.VoucherDetailID,d.VoucherDetailID),
+                  ', ItemID=', COALESCE(i.ItemID,d.ItemID),
+                  ', Quantity=', COALESCE(i.Quantity,d.Quantity),
+                  ', Price=', COALESCE(i.Price,d.Price),
+                  ', Total=', COALESCE(i.Total,d.Total)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.VoucherDetailID = d.VoucherDetailID;
+END;
+GO
+CREATE TRIGGER trg_tblBankReconciliation_Log
+ON dbo.tblBankReconciliation
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 986; -- رقم مميز للتسويات البنكية
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'BankReconciliation Action: BankID=', COALESCE(i.BankID,d.BankID),
+                  ', SystemBalance=', COALESCE(i.SystemBalance,d.SystemBalance),
+                  ', BankBalance=', COALESCE(i.BankBalance,d.BankBalance),
+                  ', Difference=', COALESCE(i.Difference,d.Difference)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.ReconciliationID = d.ReconciliationID;
+END;
+GO
+CREATE TRIGGER trg_tblExpenses_Log
+ON dbo.tblExpenses
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 987;
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Expense Action: Name=', COALESCE(i.NameAr,d.NameAr),
+                  ', Amount=', COALESCE(i.Amount,d.Amount)),
+           GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.ExpenseID = d.ExpenseID;
+END;
+GO
+CREATE TRIGGER trg_tblFixedAsset_Log
+ON dbo.tblFixedAsset
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 988;
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'FixedAsset Action: Name=', COALESCE(i.NameAr,d.NameAr),
+                  ', CurrentValue=', COALESCE(i.CurrentValue,d.CurrentValue)),
+           GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.AssetID = d.AssetID;
+END;
+GO
+CREATE TRIGGER trg_tblDepreciation_Log
+ON dbo.tblDepreciation
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 989;
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Depreciation Action: AssetID=', COALESCE(i.AssetID,d.AssetID),
+                  ', Value=', COALESCE(i.DepreciationValue,d.DepreciationValue)),
+           GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.DepreciationID = d.DepreciationID;
+END;
+GO
+CREATE TRIGGER trg_tblPayroll_Log
+ON dbo.tblPayroll
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 990;
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Payroll Action: Employee=', COALESCE(i.EmployeeNameAr,d.EmployeeNameAr),
+                  ', Salary=', COALESCE(i.SalaryAmount,d.SalaryAmount)),
+           GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.PayrollID = d.PayrollID;
+END;
+GO
+CREATE TRIGGER trg_tblSalesBill_Insert
+ON tblSalesBillMain
+AFTER INSERT
+AS
+BEGIN
+    DECLARE @BillID INT, @CustomerID INT, @Total DECIMAL(18,2);
+    SELECT @BillID = BillID, @CustomerID = CustomerID, @Total = TotalAmount FROM inserted;
+
+    INSERT INTO tblJournalEntryMain(EntryNo, EntryDate, EntryDesc, TotalDebit, TotalCredit)
+    VALUES(CONVERT(NVARCHAR(50),@BillID), GETDATE(), N'فاتورة بيع', @Total, @Total);
+
+    DECLARE @EntryID INT = SCOPE_IDENTITY();
+
+    INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit)
+    SELECT @EntryID, CustomerAccNo, @Total, 0
+    FROM tblCustomers WHERE CustomerID = @CustomerID;
+
+    INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit)
+    SELECT @EntryID, AccountTreeID, 0, @Total
+    FROM tblSalesBillDetails WHERE BillID = @BillID;
+END;
+GO
+
+CREATE TRIGGER trg_tblPurchaseBill_Insert
+ON tblPurchaseBillMain
+AFTER INSERT
+AS
+BEGIN
+    DECLARE @BillID INT, @SupplierID INT, @Total DECIMAL(18,2);
+    SELECT @BillID = BillID, @SupplierID = SupplierID, @Total = TotalAmount FROM inserted;
+
+    INSERT INTO tblJournalEntryMain(EntryNo, EntryDate, EntryDesc, TotalDebit, TotalCredit)
+    VALUES(CONVERT(NVARCHAR(50),@BillID), GETDATE(), N'فاتورة شراء', @Total, @Total);
+
+    DECLARE @EntryID INT = SCOPE_IDENTITY();
+
+    INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit)
+    SELECT @EntryID, AccountTreeID, @Total, 0
+    FROM tblPurchaseBillDetails WHERE BillID = @BillID;
+
+    INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit)
+    SELECT @EntryID, SupplierAccNo, 0, @Total
+    FROM tblSupplier WHERE SupplierID = @SupplierID;
+END;
+GO
+
+
+---------------------------------------------------
+-- Trigger: توليد القيد اليومي عند إضافة فاتورة شراء
+---------------------------------------------------
+CREATE TRIGGER trg_tblPurchaseBill_Insert_Journal
+ON tblPurchaseBillMain
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @BillID INT, @BillNo NVARCHAR(50), @BillDate DATETIME,
+            @SupplierID INT, @TotalAmount DECIMAL(18,2);
+
+    SELECT @BillID = BillID,
+           @BillNo = BillNo,
+           @BillDate = BillDate,
+           @SupplierID = SupplierID,
+           @TotalAmount = TotalAmount
+    FROM inserted;
+
+    INSERT INTO tblJournalEntryMain
+    (EntryNo, EntryDate, EntryDesc, DocID, CurrencyID, TotalDebit, TotalCredit, Status)
+    VALUES
+    (
+        CONCAT('PUR-', @BillNo),
+        @BillDate,
+        CONCAT(N'فاتورة شراء رقم ', @BillNo),
+        NULL,
+        NULL,
+        @TotalAmount,
+        @TotalAmount,
+        1
+    );
+
+    DECLARE @EntryID INT = SCOPE_IDENTITY();
+
+    INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit, Notes)
+    VALUES
+    (
+        @EntryID,
+        (SELECT TreeID FROM tblAccountsTree WHERE NameAR = N'المشتريات'),
+        @TotalAmount,
+        0,
+        N'مدين على المشتريات'
+    );
+
+    INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit, Notes)
+    VALUES
+    (
+        @EntryID,
+        (SELECT SupplierAccNo FROM tblSupplier WHERE SupplierID = @SupplierID),
+        0,
+        @TotalAmount,
+        N'دائن على المورد'
+    );
+
+    IF dbo.FN_IsEntryBalanced(@EntryID) = 0
+    BEGIN
+        RAISERROR(N'القيد غير متوازن (Debit ≠ Credit)',16,1);
+        ROLLBACK TRANSACTION;
+    END
+END;
+GO
+
+
+CREATE TRIGGER trg_tblReceiptVoucher_Insert
+ON tblReceiptVoucher
+AFTER INSERT
+AS
+BEGIN
+    DECLARE @ReceiptID INT, @CustomerID INT, @Amount DECIMAL(18,2);
+    SELECT @ReceiptID = ReceiptVoucherID, @CustomerID = CustomerID, @Amount = Amount FROM inserted;
+
+    INSERT INTO tblJournalEntryMain(EntryNo, EntryDate, EntryDesc, TotalDebit, TotalCredit)
+    VALUES(CONVERT(NVARCHAR(50),@ReceiptID), GETDATE(), N'سند قبض', @Amount, @Amount);
+
+    DECLARE @EntryID INT = SCOPE_IDENTITY();
+
+    INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit)
+    SELECT @EntryID, BoxID, @Amount, 0 FROM tblReceiptVoucher WHERE ReceiptVoucherID = @ReceiptID;
+
+    INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit)
+    SELECT @EntryID, CustomerAccNo, 0, @Amount FROM tblCustomers WHERE CustomerID = @CustomerID;
+END;
+GO
+
+CREATE TRIGGER trg_tblPaymentVoucher_Insert
+ON tblPaymentVoucher
+AFTER INSERT
+AS
+BEGIN
+    DECLARE @PaymentID INT, @SupplierID INT, @Amount DECIMAL(18,2);
+    SELECT @PaymentID = PaymentVoucherID, @SupplierID = VendorID, @Amount = Amount FROM inserted;
+
+    INSERT INTO tblJournalEntryMain(EntryNo, EntryDate, EntryDesc, TotalDebit, TotalCredit)
+    VALUES(CONVERT(NVARCHAR(50),@PaymentID), GETDATE(), N'سند صرف', @Amount, @Amount);
+
+    DECLARE @EntryID INT = SCOPE_IDENTITY();
+
+    INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit)
+    SELECT @EntryID, SupplierAccNo, @Amount, 0 FROM tblSupplier WHERE SupplierID = @SupplierID;
+
+    INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit)
+    SELECT @EntryID, BoxID, 0, @Amount FROM tblPaymentVoucher WHERE PaymentVoucherID = @PaymentID;
+END;
+GO
+
+CREATE TRIGGER trg_tblSalesBill_AutoEntry
+ON tblSalesBillMain
+AFTER INSERT
+AS
+BEGIN
+    DECLARE @BillID INT, @CustomerID INT, @Total DECIMAL(18,2), @BillType INT;
+
+    SELECT 
+        @BillID = BillID,
+        @CustomerID = CustomerID,
+        @Total = TotalAmount,
+        @BillType = BillType
+    FROM inserted;
+
+    -- رأس القيد
+    INSERT INTO tblJournalEntryMain(EntryNo, EntryDate, EntryDesc, TotalDebit, TotalCredit)
+    VALUES(CONVERT(NVARCHAR(50), @BillID), GETDATE(), N'فاتورة بيع', @Total, @Total);
+
+    DECLARE @EntryID INT = SCOPE_IDENTITY();
+
+    -- تفاصيل القيد
+    IF @BillType = 1 -- بيع
+    BEGIN
+        -- مدين: العميل
+        INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit)
+        SELECT @EntryID, CustomerAccNo, @Total, 0
+        FROM tblCustomers WHERE CustomerID = @CustomerID;
+
+        -- دائن: المبيعات
+        INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit)
+        SELECT @EntryID, AccountTreeID, 0, Total
+        FROM tblSalesBillDetails WHERE BillID = @BillID;
+    END
+    ELSE IF @BillType = 2 -- مرتجع بيع
+    BEGIN
+        -- مدين: المبيعات
+        INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit)
+        SELECT @EntryID, AccountTreeID, Total, 0
+        FROM tblSalesBillDetails WHERE BillID = @BillID;
+
+        -- دائن: العميل
+        INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit)
+        SELECT @EntryID, CustomerAccNo, 0, @Total
+        FROM tblCustomers WHERE CustomerID = @CustomerID;
+    END
+END;
+GO
+
+CREATE TRIGGER trg_tblPurchaseBill_AutoEntry
+ON tblPurchaseBillMain
+AFTER INSERT
+AS
+BEGIN
+    DECLARE @BillID INT,@SupplierID INT,@Total DECIMAL(18,2),@BillType INT;
+    SELECT @BillID=BillID,@SupplierID=SupplierID,@Total=TotalAmount,@BillType=BillType FROM inserted;
+
+    INSERT INTO tblJournalEntryMain(EntryNo,EntryDate,EntryDesc,TotalDebit,TotalCredit)
+    VALUES(CONVERT(NVARCHAR(50),@BillID),GETDATE(),N'فاتورة شراء',@Total,@Total);
+
+    DECLARE @EntryID INT=SCOPE_IDENTITY();
+
+    IF @BillType=1 -- شراء
+    BEGIN
+        INSERT INTO tblJournalEntrySub(EntryID,AccountTreeID,Debit,Credit)
+        SELECT @EntryID,AccountTreeID,Total,0 FROM tblPurchaseBillDetails WHERE BillID=@BillID;
+
+        INSERT INTO tblJournalEntrySub(EntryID,AccountTreeID,Debit,Credit)
+        SELECT @EntryID,SupplierAccNo,0,@Total FROM tblSupplier WHERE SupplierID=@SupplierID;
+    END
+    ELSE IF @BillType=2 -- مرتجع شراء
+    BEGIN
+        INSERT INTO tblJournalEntrySub(EntryID,AccountTreeID,Debit,Credit)
+        SELECT @EntryID,SupplierAccNo,@Total,0 FROM tblSupplier WHERE SupplierID=@SupplierID;
+
+        INSERT INTO tblJournalEntrySub(EntryID,AccountTreeID,Debit,Credit)
+        SELECT @EntryID,AccountTreeID,0,Total FROM tblPurchaseBillDetails WHERE BillID=@BillID;
+    END
+END;
+GO
+CREATE TRIGGER trg_tblReceiptVoucher_AutoEntry
+ON tblReceiptVoucher
+AFTER INSERT
+AS
+BEGIN
+    DECLARE @ReceiptID INT,@CustomerID INT,@Amount DECIMAL(18,2);
+    SELECT @ReceiptID=ReceiptVoucherID,@CustomerID=CustomerID,@Amount=Amount FROM inserted;
+
+    INSERT INTO tblJournalEntryMain(EntryNo,EntryDate,EntryDesc,TotalDebit,TotalCredit)
+    VALUES(CONVERT(NVARCHAR(50),@ReceiptID),GETDATE(),N'سند قبض',@Amount,@Amount);
+
+    DECLARE @EntryID INT=SCOPE_IDENTITY();
+
+    INSERT INTO tblJournalEntrySub(EntryID,AccountTreeID,Debit,Credit)
+    SELECT @EntryID,BoxID,@Amount,0 FROM tblReceiptVoucher WHERE ReceiptVoucherID=@ReceiptID;
+
+    INSERT INTO tblJournalEntrySub(EntryID,AccountTreeID,Debit,Credit)
+    SELECT @EntryID,CustomerAccNo,0,@Amount FROM tblCustomers WHERE CustomerID=@CustomerID;
+END;
+GO

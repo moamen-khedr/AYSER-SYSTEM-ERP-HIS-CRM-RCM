@@ -1,0 +1,782 @@
+CREATE TRIGGER [dbo].[trg_UpdateDeliveryBalance]
+ON [dbo].[tblDeliveryInvoice]
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    DECLARE @CompanyID INT;
+
+    SELECT @CompanyID = CompanyID FROM inserted;
+
+    -- تحديث الرصيد في جدول الشركة
+    UPDATE tblDeliveryCompany
+    SET ContractValue = dbo.fn_GetDeliveryCompanyBalance(@CompanyID)
+    WHERE CompanyID = @CompanyID;
+END;
+GO
+
+CREATE TRIGGER trg_SalesBill_Rep
+ON tblSalesBillMain
+AFTER INSERT
+AS
+BEGIN
+    DECLARE @RepID INT, @BillID INT, @Commission DECIMAL(18,2);
+
+    SELECT @RepID = RepresentativeID, @BillID = BillID FROM inserted;
+
+    SET @Commission = dbo.fn_GetRepCommission(@RepID, @BillID);
+
+    -- إدخال فاتورة عمولة
+    INSERT INTO tblRepInvoice(RepID, SalesBillID, CommissionAmount, InvoiceDate, Status)
+    VALUES (@RepID, @BillID, @Commission, GETDATE(), 0);
+
+    -- إضافة قيد يومي (مدين مصروف العمولة / دائن حساب المندوب)
+    INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit, Notes)
+    VALUES (
+        (SELECT EntryID FROM tblJournalEntryMain WHERE DocID=@BillID),
+        (SELECT RepAccNo FROM tblRepresentative WHERE RepresentativeID=@RepID),
+        @Commission, 0, N'عمولة المندوب'
+    );
+END;
+GO
+
+CREATE TRIGGER trg_RepInvoice_Update
+ON tblRepInvoice
+AFTER UPDATE
+AS
+BEGIN
+    IF UPDATE(Status)
+    BEGIN
+        DECLARE @InvoiceID INT, @RepID INT, @Amount DECIMAL(18,2);
+
+        SELECT @InvoiceID = RepInvoiceID, @RepID = RepID, @Amount = CommissionAmount FROM inserted;
+
+        -- قيد يومي عند الدفع
+        INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit, Notes)
+        VALUES (
+            (SELECT TOP 1 EntryID FROM tblJournalEntryMain WHERE DocID=@InvoiceID),
+            (SELECT RepAccNo FROM tblRepresentative WHERE RepresentativeID=@RepID),
+            0, @Amount, N'سداد عمولة مندوب'
+        );
+    END
+END;
+GO
+
+CREATE TRIGGER trg_SalesBill_Rep
+ON tblSalesBillMain
+AFTER INSERT
+AS
+BEGIN
+    DECLARE @RepID INT, @BillID INT, @Commission DECIMAL(18,2);
+
+    SELECT @RepID = RepresentativeID, @BillID = BillID FROM inserted;
+
+    SET @Commission = dbo.fn_GetRepCommission(@RepID, @BillID);
+
+    INSERT INTO tblRepInvoice(RepID, SalesBillID, CommissionAmount, InvoiceDate, Status)
+    VALUES (@RepID, @BillID, @Commission, GETDATE(), 0);
+
+    INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit, Notes)
+    VALUES (
+        (SELECT EntryID FROM tblJournalEntryMain WHERE DocID=@BillID),
+        (SELECT RepAccNo FROM tblRepresentative WHERE RepresentativeID=@RepID),
+        @Commission, 0, N'عمولة المندوب'
+    );
+END;
+GO
+
+CREATE TRIGGER trg_RepInvoice_Update
+ON tblRepInvoice
+AFTER UPDATE
+AS
+BEGIN
+    IF UPDATE(Status)
+    BEGIN
+        DECLARE @InvoiceID INT, @RepID INT, @Amount DECIMAL(18,2);
+
+        SELECT @InvoiceID = RepInvoiceID, @RepID = RepID, @Amount = CommissionAmount FROM inserted;
+
+        INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit, Notes)
+        VALUES (
+            (SELECT TOP 1 EntryID FROM tblJournalEntryMain WHERE DocID=@InvoiceID),
+            (SELECT RepAccNo FROM tblRepresentative WHERE RepresentativeID=@RepID),
+            0, @Amount, N'سداد عمولة مندوب'
+        );
+    END
+END;
+GO
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول Customers
+---------------------------------------------------
+CREATE TRIGGER trg_tblCustomers_Log
+ON dbo.tblCustomers
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 1001;
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Customer Action: ID=', COALESCE(i.CustomerID,d.CustomerID),
+                  ', Name=', COALESCE(i.CustomerName,d.CustomerName),
+                  ', Phone=', COALESCE(i.CustomerPhone,d.CustomerPhone)),
+           GETDATE(),
+           CASE WHEN @ActionID=1 THEN @LoginID END,
+           CASE WHEN @ActionID=1 THEN GETDATE() END,
+           CASE WHEN @ActionID IN (2,3) THEN @LoginID END,
+           CASE WHEN @ActionID IN (2,3) THEN GETDATE() END
+    FROM inserted i FULL OUTER JOIN deleted d ON i.CustomerID = d.CustomerID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول CustomerContacts
+---------------------------------------------------
+CREATE TRIGGER trg_tblCustomerContacts_Log
+ON dbo.tblCustomerContacts
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 1002;
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'CustomerContacts Action: ID=', COALESCE(i.ContactID,d.ContactID),
+                  ', Name=', COALESCE(i.ContactName,d.ContactName),
+                  ', Mobile=', COALESCE(i.ContactMobile,d.ContactMobile)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.ContactID = d.ContactID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول CustomerTypes
+---------------------------------------------------
+CREATE TRIGGER trg_tblCustomerTypes_Log
+ON dbo.tblCustomerTypes
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 1003;
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'CustomerTypes Action: ID=', COALESCE(i.CustomerTypeID,d.CustomerTypeID),
+                  ', Name=', COALESCE(i.CustomerTypeName,d.CustomerTypeName)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.CustomerTypeID = d.CustomerTypeID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول Supplier
+---------------------------------------------------
+CREATE TRIGGER trg_tblSupplier_Log
+ON dbo.tblSupplier
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 1004;
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Supplier Action: ID=', COALESCE(i.SupplierID,d.SupplierID),
+                  ', Name=', COALESCE(i.SupplierName,d.SupplierName),
+                  ', Phone=', COALESCE(i.SupplierPhone,d.SupplierPhone)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.SupplierID = d.SupplierID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول SupplierContacts
+---------------------------------------------------
+CREATE TRIGGER trg_tblSupplierContacts_Log
+ON dbo.tblSupplierContacts
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 1005;
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog (FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'SupplierContacts Action: ID=', COALESCE(i.ContactID,d.ContactID),
+                  ', Name=', COALESCE(i.ContactName,d.ContactName),
+                  ', Mobile=', COALESCE(i.ContactMobile,d.ContactMobile)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.ContactID = d.ContactID;
+END;
+GO
+CREATE TRIGGER trg_tblCustomer_Log
+ON dbo.tblCustomer
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @ActionID INT;
+    IF EXISTS (SELECT * FROM inserted) AND NOT EXISTS (SELECT * FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT * FROM inserted) AND EXISTS (SELECT * FROM deleted) SET @ActionID = 2;
+    ELSE SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog(FormID, ActionID, LoginID, Details, Dis)
+    SELECT 6002,@ActionID,TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT),
+           CONCAT(N'Customer Action: ', COALESCE(i.CustomerNameAr,d.CustomerNameAr)),
+           GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.CustomerID = d.CustomerID;
+END;
+GO
+ ---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول PurchaseBillMain
+---------------------------------------------------
+CREATE TRIGGER trg_tblPurchaseBillMain_Log
+ON dbo.tblPurchaseBillMain
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT=TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT=1101;
+    DECLARE @ActionID INT;
+    IF EXISTS(SELECT 1 FROM inserted) AND NOT EXISTS(SELECT 1 FROM deleted) SET @ActionID=1;
+    ELSE IF EXISTS(SELECT 1 FROM inserted) AND EXISTS(SELECT 1 FROM deleted) SET @ActionID=2;
+    ELSE SET @ActionID=3;
+    INSERT INTO dbo.tblLog(FormID,ActionID,LoginID,Details,Dis,UsrIns,TimIns,UsrUpd,TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'PurchaseBillMain: ID=',COALESCE(i.BillID,d.BillID),
+                  ', BillNo=',COALESCE(i.BillNo,d.BillNo),
+                  ', Date=',COALESCE(i.BillDate,d.BillDate)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.BillID=d.BillID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول PurchaseBillDetails
+---------------------------------------------------
+CREATE TRIGGER trg_tblPurchaseBillDetails_Log
+ON dbo.tblPurchaseBillDetails
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT=TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT=1102;
+    DECLARE @ActionID INT;
+    IF EXISTS(SELECT 1 FROM inserted) AND NOT EXISTS(SELECT 1 FROM deleted) SET @ActionID=1;
+    ELSE IF EXISTS(SELECT 1 FROM inserted) AND EXISTS(SELECT 1 FROM deleted) SET @ActionID=2;
+    ELSE SET @ActionID=3;
+    INSERT INTO dbo.tblLog(FormID,ActionID,LoginID,Details,Dis,UsrIns,TimIns,UsrUpd,TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'PurchaseBillDetails: ID=',COALESCE(i.DetailID,d.DetailID),
+                  ', ItemID=',COALESCE(i.ItemID,d.ItemID),
+                  ', Qty=',COALESCE(i.Quantity,d.Quantity),
+                  ', Price=',COALESCE(i.Price,d.Price)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.DetailID=d.DetailID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول SalesBillMain
+---------------------------------------------------
+CREATE TRIGGER trg_tblSalesBillMain_Log
+ON dbo.tblSalesBillMain
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT=TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT=1103;
+    DECLARE @ActionID INT;
+    IF EXISTS(SELECT 1 FROM inserted) AND NOT EXISTS(SELECT 1 FROM deleted) SET @ActionID=1;
+    ELSE IF EXISTS(SELECT 1 FROM inserted) AND EXISTS(SELECT 1 FROM deleted) SET @ActionID=2;
+    ELSE SET @ActionID=3;
+    INSERT INTO dbo.tblLog(FormID,ActionID,LoginID,Details,Dis,UsrIns,TimIns,UsrUpd,TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'SalesBillMain: ID=',COALESCE(i.BillID,d.BillID),
+                  ', BillNo=',COALESCE(i.BillNo,d.BillNo),
+                  ', Date=',COALESCE(i.BillDate,d.BillDate)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.BillID=d.BillID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول SalesBillDetails
+---------------------------------------------------
+CREATE TRIGGER trg_SalesBillDetails_Log
+ON dbo.SalesBillDetails
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT=TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT=1104;
+    DECLARE @ActionID INT;
+    IF EXISTS(SELECT 1 FROM inserted) AND NOT EXISTS(SELECT 1 FROM deleted) SET @ActionID=1;
+    ELSE IF EXISTS(SELECT 1 FROM inserted) AND EXISTS(SELECT 1 FROM deleted) SET @ActionID=2;
+    ELSE SET @ActionID=3;
+    INSERT INTO dbo.tblLog(FormID,ActionID,LoginID,Details,Dis,UsrIns,TimIns,UsrUpd,TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'SalesBillDetails: ID=',COALESCE(i.DetailID,d.DetailID),
+                  ', ItemID=',COALESCE(i.ItemID,d.ItemID),
+                  ', Qty=',COALESCE(i.Quantity,d.Quantity),
+                  ', Price=',COALESCE(i.Price,d.Price)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.DetailID=d.DetailID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول Representative
+---------------------------------------------------
+CREATE TRIGGER trg_tblRepresentative_Log
+ON dbo.tblRepresentative
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT=TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT=1105;
+    DECLARE @ActionID INT;
+    IF EXISTS(SELECT 1 FROM inserted) AND NOT EXISTS(SELECT 1 FROM deleted) SET @ActionID=1;
+    ELSE IF EXISTS(SELECT 1 FROM inserted) AND EXISTS(SELECT 1 FROM deleted) SET @ActionID=2;
+    ELSE SET @ActionID=3;
+    INSERT INTO dbo.tblLog(FormID,ActionID,LoginID,Details,Dis,UsrIns,TimIns,UsrUpd,TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Representative: ID=',COALESCE(i.RepresentativeID,d.RepresentativeID),
+                  ', Name=',COALESCE(i.RepName,d.RepName),
+                  ', Phone=',COALESCE(i.RepPhone,d.RepPhone)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.RepresentativeID=d.RepresentativeID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول RepInvoice
+---------------------------------------------------
+CREATE TRIGGER trg_tblRepInvoice_Log
+ON dbo.tblRepInvoice
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT=TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT=1106;
+    DECLARE @ActionID INT;
+    IF EXISTS(SELECT 1 FROM inserted) AND NOT EXISTS(SELECT 1 FROM deleted) SET @ActionID=1;
+    ELSE IF EXISTS(SELECT 1 FROM inserted) AND EXISTS(SELECT 1 FROM deleted) SET @ActionID=2;
+    ELSE SET @ActionID=3;
+    INSERT INTO dbo.tblLog(FormID,ActionID,LoginID,Details,Dis,UsrIns,TimIns,UsrUpd,TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'RepInvoice: ID=',COALESCE(i.RepInvoiceID,d.RepInvoiceID),
+                  ', Commission=',COALESCE(i.CommissionAmount,d.CommissionAmount)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.RepInvoiceID=d.RepInvoiceID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول Delivery
+---------------------------------------------------
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول Delivery
+---------------------------------------------------
+CREATE TRIGGER trg_tblDelivery_Log
+ON dbo.tblDelivery
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 1107;
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog(FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Delivery Action: ID=', COALESCE(i.DeliveryID,d.DeliveryID),
+                  ', Type=', COALESCE(i.DeliveryType,d.DeliveryType),
+                  ', Phone=', COALESCE(i.Phone,d.Phone)),
+           GETDATE(),
+           CASE WHEN @ActionID=1 THEN @LoginID END,
+           CASE WHEN @ActionID=1 THEN GETDATE() END,
+           CASE WHEN @ActionID IN (2,3) THEN @LoginID END,
+           CASE WHEN @ActionID IN (2,3) THEN GETDATE() END
+    FROM inserted i FULL OUTER JOIN deleted d ON i.DeliveryID = d.DeliveryID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول DeliveryCompany
+---------------------------------------------------
+CREATE TRIGGER trg_tblDeliveryCompany_Log
+ON dbo.tblDeliveryCompany
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT=TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT=1201;
+    DECLARE @ActionID INT;
+    IF EXISTS(SELECT 1 FROM inserted) AND NOT EXISTS(SELECT 1 FROM deleted) SET @ActionID=1;
+    ELSE IF EXISTS(SELECT 1 FROM inserted) AND EXISTS(SELECT 1 FROM deleted) SET @ActionID=2;
+    ELSE SET @ActionID=3;
+    INSERT INTO dbo.tblLog(FormID,ActionID,LoginID,Details,Dis,UsrIns,TimIns,UsrUpd,TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'DeliveryCompany: ID=',COALESCE(i.CompanyID,d.CompanyID),
+                  ', Name=',COALESCE(i.CompanyName,d.CompanyName),
+                  ', Phone=',COALESCE(i.CompanyPhone,d.CompanyPhone)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.CompanyID=d.CompanyID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول DeliveryInvoice
+---------------------------------------------------
+CREATE TRIGGER trg_tblDeliveryInvoice_Log
+ON dbo.tblDeliveryInvoice
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT=TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT=1202;
+    DECLARE @ActionID INT;
+    IF EXISTS(SELECT 1 FROM inserted) AND NOT EXISTS(SELECT 1 FROM deleted) SET @ActionID=1;
+    ELSE IF EXISTS(SELECT 1 FROM inserted) AND EXISTS(SELECT 1 FROM deleted) SET @ActionID=2;
+    ELSE SET @ActionID=3;
+    INSERT INTO dbo.tblLog(FormID,ActionID,LoginID,Details,Dis,UsrIns,TimIns,UsrUpd,TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'DeliveryInvoice: ID=',COALESCE(i.InvoiceID,d.InvoiceID),
+                  ', DeliveryID=',COALESCE(i.DeliveryID,d.DeliveryID),
+                  ', Amount=',COALESCE(i.Amount,d.Amount)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.InvoiceID=d.InvoiceID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول Items
+---------------------------------------------------
+CREATE TRIGGER trg_tblItems_Log
+ON dbo.tblItems
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 1301;
+    DECLARE @ActionID INT;
+
+    -- تحديد نوع العملية
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted)
+        SET @ActionID = 1;  -- Insert
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted)
+        SET @ActionID = 2;  -- Update
+    ELSE
+        SET @ActionID = 3;  -- Delete
+
+    -- تسجيل في جدول اللوج
+    INSERT INTO dbo.tblLog(FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT 
+        @FormID,
+        @ActionID,
+        @LoginID,
+        CONCAT(N'Items: ID=', COALESCE(i.ItemID, d.ItemID),
+               ', Name=', COALESCE(i.ItemName_Ar, d.ItemName_Ar),
+               ', Price=', COALESCE(i.Price, d.Price)),
+        GETDATE(),
+        @LoginID,
+        GETDATE(),
+        @LoginID,
+        GETDATE()
+    FROM inserted i
+    FULL OUTER JOIN deleted d ON i.ItemID = d.ItemID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول ItemTypes
+---------------------------------------------------
+CREATE TRIGGER trg_tblItemTypes_Log
+ON dbo.tblItemTypes
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT=TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT=1302;
+    DECLARE @ActionID INT;
+    IF EXISTS(SELECT 1 FROM inserted) AND NOT EXISTS(SELECT 1 FROM deleted) SET @ActionID=1;
+    ELSE IF EXISTS(SELECT 1 FROM inserted) AND EXISTS(SELECT 1 FROM deleted) SET @ActionID=2;
+    ELSE SET @ActionID=3;
+    INSERT INTO dbo.tblLog(FormID,ActionID,LoginID,Details,Dis,UsrIns,TimIns,UsrUpd,TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'ItemTypes: ID=',COALESCE(i.ItemTypeID,d.ItemTypeID),
+                  ', Name=',COALESCE(i.ItemTypeName,d.ItemTypeName)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.ItemTypeID=d.ItemTypeID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول MeasureUnits
+---------------------------------------------------
+CREATE TRIGGER trg_tblMeasureUnits_Log
+ON dbo.tblMeasureUnits
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT=TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT=1303;
+    DECLARE @ActionID INT;
+    IF EXISTS(SELECT 1 FROM inserted) AND NOT EXISTS(SELECT 1 FROM deleted) SET @ActionID=1;
+    ELSE IF EXISTS(SELECT 1 FROM inserted) AND EXISTS(SELECT 1 FROM deleted) SET @ActionID=2;
+    ELSE SET @ActionID=3;
+    INSERT INTO dbo.tblLog(FormID,ActionID,LoginID,Details,Dis,UsrIns,TimIns,UsrUpd,TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'MeasureUnits: ID=',COALESCE(i.UnitID,d.UnitID),
+                  ', Name=',COALESCE(i.UnitName,d.UnitName)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.UnitID=d.UnitID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول PaymentMethods
+---------------------------------------------------
+CREATE TRIGGER trg_tblPaymentMethods_Log
+ON dbo.tblPaymentMethods
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT=TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT=1401;
+    DECLARE @ActionID INT;
+    IF EXISTS(SELECT 1 FROM inserted) AND NOT EXISTS(SELECT 1 FROM deleted) SET @ActionID=1;
+    ELSE IF EXISTS(SELECT 1 FROM inserted) AND EXISTS(SELECT 1 FROM deleted) SET @ActionID=2;
+    ELSE SET @ActionID=3;
+    INSERT INTO dbo.tblLog(FormID,ActionID,LoginID,Details,Dis,UsrIns,TimIns,UsrUpd,TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'PaymentMethods: ID=',COALESCE(i.PaymentMethodID,d.PaymentMethodID),
+                  ', Name=',COALESCE(i.PaymentMethodName,d.PaymentMethodName)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.PaymentMethodID=d.PaymentMethodID;
+END;
+GO
+
+
+ ---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول Delivery (إكمال)
+---------------------------------------------------
+CREATE TRIGGER trg_tblDelivery_Log
+ON dbo.tblDelivery
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT=TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT=1107;
+    DECLARE @ActionID INT;
+    IF EXISTS(SELECT 1 FROM inserted) AND NOT EXISTS(SELECT 1 FROM deleted) SET @ActionID=1;
+    ELSE IF EXISTS(SELECT 1 FROM inserted) AND EXISTS(SELECT 1 FROM deleted) SET @ActionID=2;
+    ELSE SET @ActionID=3;
+    INSERT INTO dbo.tblLog(FormID,ActionID,LoginID,Details,Dis,UsrIns,TimIns,UsrUpd,TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Delivery: ID=',COALESCE(i.DeliveryID,d.DeliveryID),
+                  ', Type=',COALESCE(i.DeliveryType,d.DeliveryType),
+                  ', Phone=',COALESCE(i.Phone,d.Phone)),
+           GETDATE(),
+           CASE WHEN @ActionID=1 THEN @LoginID END,
+           CASE WHEN @ActionID=1 THEN GETDATE() END,
+           CASE WHEN @ActionID IN (2,3) THEN @LoginID END,
+           CASE WHEN @ActionID IN (2,3) THEN GETDATE() END
+    FROM inserted i FULL OUTER JOIN deleted d ON i.DeliveryID=d.DeliveryID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول VoucherLoyalty
+---------------------------------------------------
+CREATE TRIGGER trg_tblVoucherLoyalty_Log
+ON dbo.tblVoucherLoyalty
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT=TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT=1402;
+    DECLARE @ActionID INT;
+    IF EXISTS(SELECT 1 FROM inserted) AND NOT EXISTS(SELECT 1 FROM deleted) SET @ActionID=1;
+    ELSE IF EXISTS(SELECT 1 FROM inserted) AND EXISTS(SELECT 1 FROM deleted) SET @ActionID=2;
+    ELSE SET @ActionID=3;
+    INSERT INTO dbo.tblLog(FormID,ActionID,LoginID,Details,Dis,UsrIns,TimIns,UsrUpd,TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'VoucherLoyalty: ID=',COALESCE(i.VoucherLoyaltyID,d.VoucherLoyaltyID),
+                  ', Points=',COALESCE(i.Points,d.Points)),
+           GETDATE(),
+           CASE WHEN @ActionID=1 THEN @LoginID END,
+           CASE WHEN @ActionID=1 THEN GETDATE() END,
+           CASE WHEN @ActionID IN (2,3) THEN @LoginID END,
+           CASE WHEN @ActionID IN (2,3) THEN GETDATE() END
+    FROM inserted i FULL OUTER JOIN deleted d ON i.VoucherLoyaltyID=d.VoucherLoyaltyID;
+END;
+GO
+
+---------------------------------------------------
+-- Trigger: تسجيل العمليات على جدول LoyaltyPoints
+---------------------------------------------------
+CREATE TRIGGER trg_tblLoyaltyPoints_Log
+ON dbo.tblLoyaltyPoints
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT=TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT=1403;
+    DECLARE @ActionID INT;
+    IF EXISTS(SELECT 1 FROM inserted) AND NOT EXISTS(SELECT 1 FROM deleted) SET @ActionID=1;
+    ELSE IF EXISTS(SELECT 1 FROM inserted) AND EXISTS(SELECT 1 FROM deleted) SET @ActionID=2;
+    ELSE SET @ActionID=3;
+    INSERT INTO dbo.tblLog(FormID,ActionID,LoginID,Details,Dis,UsrIns,TimIns,UsrUpd,TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'LoyaltyPoints: ID=',COALESCE(i.LoyaltyPointID,d.LoyaltyPointID),
+                  ', CustomerID=',COALESCE(i.CustomerID,d.CustomerID),
+                  ', Points=',COALESCE(i.Points,d.Points)),
+           GETDATE(),
+           CASE WHEN @ActionID=1 THEN @LoginID END,
+           CASE WHEN @ActionID=1 THEN GETDATE() END,
+           CASE WHEN @ActionID IN (2,3) THEN @LoginID END,
+           CASE WHEN @ActionID IN (2,3) THEN GETDATE() END
+    FROM inserted i FULL OUTER JOIN deleted d ON i.LoyaltyPointID=d.LoyaltyPointID;
+END;
+GO
+CREATE TRIGGER trg_tblItems_Log ON dbo.tblItems AFTER INSERT, UPDATE, DELETE AS
+BEGIN
+    INSERT INTO dbo.tblLog(FormID, ActionID, LoginID, Details, Dis)
+    SELECT 3001,
+           CASE WHEN EXISTS(SELECT * FROM inserted) AND NOT EXISTS(SELECT * FROM deleted) THEN 1
+                WHEN EXISTS(SELECT * FROM inserted) AND EXISTS(SELECT * FROM deleted) THEN 2 ELSE 3 END,
+           TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT),
+           CONCAT(N'Item Action: ', COALESCE(i.ItemNameAr,d.ItemNameAr)),
+           GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.ItemID = d.ItemID;
+END;
+GO
+-- tblPatients
+CREATE TRIGGER trg_tblPatients_Log
+ON dbo.tblPatients
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 101;
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog(FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Action on tblPatients: MRN=', COALESCE(i.MRN,d.MRN)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.PatientID = d.PatientID;
+END;
+GO
+
+-- tblPatientAccounts
+CREATE TRIGGER trg_tblPatientAccounts_Log
+ON dbo.tblPatientAccounts
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 102;
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog(FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Action on tblPatientAccounts: AccountID=', COALESCE(i.PatientAccountID,d.PatientAccountID)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.PatientAccountID = d.PatientAccountID;
+
+    UPDATE p
+    SET p.Balance = (
+        SELECT SUM(Balance) FROM dbo.tblPatientAccounts WHERE PatientID = p.PatientID
+    )
+    FROM dbo.tblPatients p
+    INNER JOIN inserted i ON p.PatientID = i.PatientID;
+END;
+GO
+
+-- tblInsuranceCompanies
+CREATE TRIGGER trg_tblInsuranceCompanies_Log
+ON dbo.tblInsuranceCompanies
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @LoginID INT = TRY_CAST(SESSION_CONTEXT(N'LoginID') AS INT);
+    DECLARE @FormID INT = 201;
+    DECLARE @ActionID INT;
+
+    IF EXISTS (SELECT 1 FROM inserted) AND NOT EXISTS (SELECT 1 FROM deleted) SET @ActionID = 1;
+    ELSE IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 2;
+    ELSE IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted) SET @ActionID = 3;
+
+    INSERT INTO dbo.tblLog(FormID, ActionID, LoginID, Details, Dis, UsrIns, TimIns, UsrUpd, TimUpd)
+    SELECT @FormID,@ActionID,@LoginID,
+           CONCAT(N'Action on tblInsuranceCompanies: CompanyID=', COALESCE(i.CompanyID,d.CompanyID)),
+           GETDATE(),@LoginID,GETDATE(),@LoginID,GETDATE()
+    FROM inserted i FULL OUTER JOIN deleted d ON i.CompanyID = d.CompanyID;
+END;
+GO

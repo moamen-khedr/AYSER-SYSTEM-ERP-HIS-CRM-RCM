@@ -1,0 +1,327 @@
+---------------------------------------------------
+-- Trigger: توليد القيد اليومي عند إضافة فاتورة بيع
+---------------------------------------------------
+CREATE TRIGGER trg_SalesBill_Customer
+ON SalesBillMain
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO JournalEntries (EntryDate, AccountID, Debit, Credit, RefID, Notes)
+    SELECT 
+        i.BillDate,
+        c.CustomerAccNo,                 -- حساب العميل من الشجرة
+        i.TotalAmount,                   -- مدين: قيمة الفاتورة
+        0,
+        i.BillID,
+        'فاتورة بيع للعميل ' + c.CustomerName
+    FROM inserted i
+    INNER JOIN tblCustomers c ON i.CustomerID = c.CustomerID;
+
+    -- قيد مقابل (الإيرادات)
+    INSERT INTO JournalEntries (EntryDate, AccountID, Debit, Credit, RefID, Notes)
+    SELECT 
+        i.BillDate,
+        r.RevenueAccNo,                  -- حساب الإيرادات
+        0,
+        i.TotalAmount,                   -- دائن: قيمة الفاتورة
+        i.BillID,
+        'إيراد من فاتورة بيع'
+    FROM inserted i
+    INNER JOIN RevenueAccounts r ON i.RevenueID = r.RevenueID;
+END;
+GO
+CREATE TRIGGER trg_CustomerPayment
+ON CustomerReceipts
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- قيد مدين: الكاش أو البنك أو POS
+    INSERT INTO JournalEntries (EntryDate, AccountID, Debit, Credit, RefID, Notes)
+    SELECT 
+        i.ReceiptDate,
+        pm.AccountNo,                    -- حساب طريقة الدفع
+        i.PaidAmount,
+        0,
+        i.ReceiptID,
+        'سند قبض من العميل'
+    FROM inserted i
+    INNER JOIN tblPaymentMethods pm ON i.PaymentMethodID = pm.PaymentMethodID;
+
+    -- قيد دائن: حساب العميل
+    INSERT INTO JournalEntries (EntryDate, AccountID, Debit, Credit, RefID, Notes)
+    SELECT 
+        i.ReceiptDate,
+        c.CustomerAccNo,
+        0,
+        i.PaidAmount,
+        i.ReceiptID,
+        'تسوية رصيد العميل'
+    FROM inserted i
+    INNER JOIN tblCustomers c ON i.CustomerID = c.CustomerID;
+END;
+GO
+CREATE TRIGGER trg_SalesBill_Installment
+ON SalesBillMain
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO JournalEntries (EntryDate, AccountID, Debit, Credit, RefID, Notes)
+    SELECT 
+        i.BillDate,
+        ic.CompanyAccNo,                 -- حساب شركة التقسيط
+        i.TotalAmount,
+        0,
+        i.BillID,
+        'فاتورة تقسيط عبر ' + ic.CompanyName
+    FROM inserted i
+    INNER JOIN tblInstallmentCompanies ic ON i.InstallmentCompanyID = ic.InstallmentCompanyID;
+
+    -- قيد مقابل (الإيرادات)
+    INSERT INTO JournalEntries (EntryDate, AccountID, Debit, Credit, RefID, Notes)
+    SELECT 
+        i.BillDate,
+        r.RevenueAccNo,
+        0,
+        i.TotalAmount,
+        i.BillID,
+        'إيراد من فاتورة تقسيط'
+    FROM inserted i
+    INNER JOIN RevenueAccounts r ON i.RevenueID = r.RevenueID;
+END;
+GO
+CREATE TRIGGER trg_LoyaltyRedeem
+ON tblLoyaltyPoints
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO JournalEntries (EntryDate, AccountID, Debit, Credit, RefID, Notes)
+    SELECT 
+        i.Date,
+        c.CustomerAccNo,
+        0,
+        i.RedeemedPoints,
+        i.LoyaltyID,
+        'استخدام نقاط ولاء للعميل'
+    FROM inserted i
+    INNER JOIN tblCustomers c ON i.CustomerID = c.CustomerID;
+
+    -- قيد مقابل (حساب ولاء الشركة)
+    INSERT INTO JournalEntries (EntryDate, AccountID, Debit, Credit, RefID, Notes)
+    SELECT 
+        i.Date,
+        l.LoyaltyAccNo,
+        i.RedeemedPoints,
+        0,
+        i.LoyaltyID,
+        'خصم نقاط ولاء'
+    FROM inserted i
+    INNER JOIN LoyaltyAccounts l ON 1=1; -- حساب الولاء العام
+END;
+GO
+CREATE TRIGGER trg_tblSalesBill_Insert_Journal
+ON tblSalesBillMain
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @BillID INT, @BillNo NVARCHAR(50), @BillDate DATETIME,
+            @CustomerID INT, @TotalAmount DECIMAL(18,2);
+
+    SELECT @BillID = BillID,
+           @BillNo = BillNo,
+           @BillDate = BillDate,
+           @CustomerID = CustomerID,
+           @TotalAmount = TotalAmount
+    FROM inserted;
+
+    INSERT INTO tblJournalEntryMain
+    (EntryNo, EntryDate, EntryDesc, DocID, CurrencyID, TotalDebit, TotalCredit, Status)
+    VALUES
+    (
+        CONCAT('SALE-', @BillNo),
+        @BillDate,
+        CONCAT(N'فاتورة بيع رقم ', @BillNo),
+        NULL,
+        NULL,
+        @TotalAmount,
+        @TotalAmount,
+        1
+    );
+
+    DECLARE @EntryID INT = SCOPE_IDENTITY();
+
+    INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit, Notes)
+    VALUES
+    (
+        @EntryID,
+        (SELECT CustomerAccNo FROM tblCustomers WHERE CustomerID = @CustomerID),
+        @TotalAmount,
+        0,
+        N'مدين على العميل'
+    );
+
+    INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit, Notes)
+    VALUES
+    (
+        @EntryID,
+        (SELECT TreeID FROM tblAccountsTree WHERE NameAR = N'المبيعات'),
+        0,
+        @TotalAmount,
+        N'دائن على المبيعات'
+    );
+END;
+GO
+
+CREATE TRIGGER trg_tblPaymentVoucher_AutoEntry
+ON tblPaymentVoucher
+AFTER INSERT
+AS
+BEGIN
+    DECLARE @PaymentID INT,@SupplierID INT,@Amount DECIMAL(18,2);
+    SELECT @PaymentID=PaymentVoucherID,@SupplierID=VendorID,@Amount=Amount FROM inserted;
+
+    INSERT INTO tblJournalEntryMain(EntryNo,EntryDate,EntryDesc,TotalDebit,TotalCredit)
+    VALUES(CONVERT(NVARCHAR(50),@PaymentID),GETDATE(),N'سند صرف',@Amount,@Amount);
+
+    DECLARE @EntryID INT=SCOPE_IDENTITY();
+
+    INSERT INTO tblJournalEntrySub(EntryID,AccountTreeID,Debit,Credit)
+    SELECT @EntryID,SupplierAccNo,@Amount,0 FROM tblSupplier WHERE SupplierID=@SupplierID;
+
+    INSERT INTO tblJournalEntrySub(EntryID,AccountTreeID,Debit,Credit)
+    SELECT @EntryID,BoxID,0,@Amount FROM tblPaymentVoucher WHERE PaymentVoucherID=@PaymentID;
+END;
+GO
+CREATE TRIGGER trg_tblJournalEntry_CheckBalance
+ON tblJournalEntryMain
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @EntryID INT;
+    SELECT @EntryID = EntryID FROM inserted;
+
+    IF dbo.FN_IsEntryBalanced(@EntryID) = 0
+    BEGIN
+        RAISERROR(N'القيد غير متوازن (Debit ≠ Credit)',16,1);
+        ROLLBACK TRANSACTION;
+    END
+END;
+GO
+CREATE TRIGGER trg_SalesBill_Delivery
+ON tblSalesBillMain
+AFTER INSERT
+AS
+BEGIN
+    DECLARE @DeliveryID INT, @BillID INT, @Cost DECIMAL(18,2);
+
+    SELECT @DeliveryID = DeliveryID, @BillID = BillID FROM inserted;
+
+    SET @Cost = dbo.fn_GetDeliveryCost(@DeliveryID, @BillID);
+
+    -- إضافة قيد يومي للتوصيل
+    INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit, Notes)
+    VALUES (
+        (SELECT EntryID FROM tblJournalEntryMain WHERE DocID=@BillID),
+        (SELECT AccountTreeID FROM tblDelivery WHERE DeliveryID=@DeliveryID),
+        @Cost, 0, 'تكلفة التوصيل'
+    );
+END;
+CREATE TRIGGER trg_Delivery_Update
+ON tblDelivery
+AFTER UPDATE
+AS
+BEGIN
+    IF UPDATE(Status)
+    BEGIN
+        PRINT 'تم تحديث حالة الدليفري';
+    END
+END;
+CREATE TRIGGER [dbo].[trg_SalesBill_Delivery]
+ON [dbo].[tblSalesBillMain]
+AFTER INSERT
+AS
+BEGIN
+    DECLARE @DeliveryID INT, @BillID INT, @Cost DECIMAL(18,2);
+
+    SELECT @DeliveryID = DeliveryID, @BillID = BillID FROM inserted;
+
+    SET @Cost = dbo.fn_GetDeliveryCost(@DeliveryID, @BillID);
+
+    -- إضافة فاتورة دليفري
+    INSERT INTO tblDeliveryInvoice(CompanyID, SalesBillID, DeliveryDate, Amount, Status)
+    SELECT CompanyID, @BillID, GETDATE(), @Cost, 0
+    FROM tblDelivery WHERE DeliveryID=@DeliveryID;
+
+    -- إضافة قيد يومي للتوصيل
+    INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit, Notes)
+    VALUES (
+        (SELECT EntryID FROM tblJournalEntryMain WHERE DocID=@BillID),
+        (SELECT CompanyAccNo FROM tblDeliveryCompany WHERE CompanyID=(SELECT CompanyID FROM tblDelivery WHERE DeliveryID=@DeliveryID)),
+        @Cost, 0, 'تكلفة التوصيل'
+    );
+END;
+GO
+CREATE TRIGGER [dbo].[trg_DeliveryInvoice_Update]
+ON [dbo].[tblDeliveryInvoice]
+AFTER UPDATE
+AS
+BEGIN
+    IF UPDATE(Status)
+    BEGIN
+        DECLARE @InvoiceID INT, @CompanyID INT, @Amount DECIMAL(18,2);
+
+        SELECT @InvoiceID = InvoiceID, @CompanyID = CompanyID, @Amount = Amount FROM inserted;
+
+        -- قيد يومي عند الدفع
+        INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit, Notes)
+        VALUES (
+            (SELECT TOP 1 EntryID FROM tblJournalEntryMain WHERE DocID=@InvoiceID),
+            (SELECT CompanyAccNo FROM tblDeliveryCompany WHERE CompanyID=@CompanyID),
+            0, @Amount, 'سداد فاتورة دليفري'
+        );
+    END
+END;
+GO
+CREATE TRIGGER [dbo].[trg_MonthlyDeliveryClaims]
+ON [dbo].[tblSalesBillMain]
+AFTER INSERT
+AS
+BEGIN
+    DECLARE @BillID INT, @DeliveryID INT, @CompanyID INT, @Cost DECIMAL(18,2);
+
+    -- الحصول على بيانات الفاتورة المدخلة
+    SELECT @BillID = BillID, @DeliveryID = DeliveryID
+    FROM inserted;
+
+    -- حساب تكلفة التوصيل باستخدام الفانكشن
+    SET @Cost = dbo.fn_GetDeliveryCost(@DeliveryID, @BillID);
+
+    -- الحصول على الشركة المرتبطة بالدليفري
+    SELECT @CompanyID = CompanyID
+    FROM tblDelivery
+    WHERE DeliveryID = @DeliveryID;
+
+    -- إضافة مطالبة شهرية في جدول فواتير الدليفري
+    INSERT INTO tblDeliveryInvoice(CompanyID, SalesBillID, DeliveryDate, Amount, Status, Notes)
+    VALUES (@CompanyID, @BillID, GETDATE(), @Cost, 0, 'مطالبة شهرية للتوصيل');
+
+    -- إضافة قيد يومي للتوصيل (مدين مصروف التوصيل / دائن حساب الشركة)
+    INSERT INTO tblJournalEntrySub(EntryID, AccountTreeID, Debit, Credit, Notes)
+    VALUES (
+        (SELECT EntryID FROM tblJournalEntryMain WHERE DocID=@BillID),
+        (SELECT CompanyAccNo FROM tblDeliveryCompany WHERE CompanyID=@CompanyID),
+        @Cost, 0, 'تكلفة التوصيل - مطالبة شهرية'
+    );
+END;
+GO
